@@ -159,3 +159,93 @@ revoke execute on function public.is_member(uuid), public.is_owner(uuid), public
 grant execute on function public.is_member(uuid), public.is_owner(uuid), public.create_home(text,numeric,numeric,text), public.accept_invites() to authenticated;
 
 alter publication supabase_realtime add table public.homes, public.budget_categories, public.expenses, public.phases, public.tasks, public.rooms, public.materials, public.home_members, public.home_invites;
+
+-- ===== Marriage planner (migration marriage_planner) =====
+alter table public.homes
+  add column wed_name text not null default '',
+  add column wed_date date,
+  add column wed_budget numeric not null default 0,
+  add column wed_city text not null default '',
+  add column wed_started boolean not null default false;
+alter table public.tasks add column who text not null default '';
+
+create table public.wed_events(
+  id uuid primary key default gen_random_uuid(),
+  home_id uuid not null references public.homes on delete cascade,
+  name text not null default '', date date, time text not null default '', venue text not null default '',
+  who text not null default '',
+  status text not null default 'planned' check (status in ('planned','booked','done')),
+  created_at timestamptz not null default now());
+create table public.wed_guests(
+  id uuid primary key default gen_random_uuid(),
+  home_id uuid not null references public.homes on delete cascade,
+  name text not null default '', side text not null default 'Both' check (side in ('Bride','Groom','Both')),
+  people integer not null default 1, phone text not null default '', events text not null default '',
+  rsvp text not null default 'pending' check (rsvp in ('pending','yes','no')),
+  who text not null default '',
+  created_at timestamptz not null default now());
+create table public.wed_categories(
+  id uuid primary key default gen_random_uuid(),
+  home_id uuid not null references public.homes on delete cascade,
+  name text not null, plan numeric not null default 0,
+  created_at timestamptz not null default now());
+create table public.wed_expenses(
+  id uuid primary key default gen_random_uuid(),
+  home_id uuid not null references public.homes on delete cascade,
+  date date, item text not null default '', cat text not null default '', amount numeric not null default 0,
+  paid_to text not null default '', who text not null default '',
+  created_at timestamptz not null default now());
+create table public.wed_vendors(
+  id uuid primary key default gen_random_uuid(),
+  home_id uuid not null references public.homes on delete cascade,
+  name text not null default '', service text not null default '', phone text not null default '',
+  total numeric not null default 0, advance numeric not null default 0, who text not null default '',
+  status text not null default 'enquiry' check (status in ('enquiry','booked','paid')),
+  created_at timestamptz not null default now());
+create table public.wed_tasks(
+  id uuid primary key default gen_random_uuid(),
+  home_id uuid not null references public.homes on delete cascade,
+  title text not null default '', due date,
+  pri text not null default 'Normal' check (pri in ('High','Normal','Low')),
+  done boolean not null default false, who text not null default '',
+  kind text not null default 'task' check (kind in ('task','shopping')),
+  created_at timestamptz not null default now());
+
+do $$ declare t text; begin
+  foreach t in array array['wed_events','wed_guests','wed_categories','wed_expenses','wed_vendors','wed_tasks'] loop
+    execute format('create index on public.%I(home_id)', t);
+    execute format('alter table public.%I enable row level security', t);
+    execute format('create policy "members manage" on public.%I for all to authenticated using (public.is_member(home_id)) with check (public.is_member(home_id))', t);
+    execute format('alter publication supabase_realtime add table public.%I', t);
+  end loop;
+end $$;
+
+-- start the marriage planner for a house: save details and fill in standard functions, categories and checklist
+create function public.start_wedding(h uuid, p_name text, p_date date, p_budget numeric default 0, p_city text default '')
+returns void language plpgsql security definer set search_path = '' as $$
+declare started boolean;
+begin
+  if not public.is_member(h) then raise exception 'not a member of this house'; end if;
+  select wed_started into started from public.homes where id = h for update;
+  update public.homes set wed_name = coalesce(nullif(trim(p_name),''),'Our Wedding'), wed_date = p_date,
+    wed_budget = coalesce(p_budget,0), wed_city = coalesce(p_city,''), wed_started = true where id = h;
+  if started then return; end if;
+  insert into public.wed_events(home_id,name,date,time,venue)
+  select h, e.n, p_date + e.o, e.t, '' from (values
+    ('Roka / Sagai',-60,'11:00'),('Mehendi',-2,'16:00'),('Haldi',-1,'10:00'),('Sangeet',-1,'19:00'),
+    ('Wedding (Phere)',0,'20:00'),('Reception',1,'19:30')) as e(n,o,t);
+  insert into public.wed_categories(home_id,name,plan)
+  select h, c.n, round(coalesce(p_budget,0)*c.s) from (values
+    ('Venue',.20),('Catering',.25),('Decor & flowers',.10),('Photography & video',.08),('Clothes & jewellery',.20),
+    ('Invitations & gifts',.05),('Music & entertainment',.04),('Travel & stay',.05),('Pandit & rituals',.03)) as c(n,s);
+  insert into public.wed_tasks(home_id,title,due,pri,kind)
+  select h, k.n, p_date + k.o, k.p, k.k from (values
+    ('Book the wedding venue',-120,'High','task'),('Finalise caterer and menu',-100,'High','task'),
+    ('Book photographer and videographer',-90,'High','task'),('Book pandit ji and fix muhurat',-90,'High','task'),
+    ('Bride''s lehenga',-60,'High','shopping'),('Groom''s sherwani',-50,'Normal','shopping'),
+    ('Jewellery',-60,'High','shopping'),('Print and send invitation cards',-45,'Normal','task'),
+    ('Book mehendi artist',-30,'Normal','task'),('Arrange stay for outstation guests',-30,'Normal','task'),
+    ('Return gifts for guests',-20,'Low','shopping')) as k(n,o,p,k);
+end $$;
+revoke execute on function public.start_wedding(uuid,text,date,numeric,text) from public, anon;
+grant execute on function public.start_wedding(uuid,text,date,numeric,text) to authenticated;

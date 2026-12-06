@@ -148,6 +148,39 @@ dialog .btns{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
 .inline{display:flex;gap:8px;flex-wrap:wrap;max-width:560px}.inline input{flex:1 1 220px}
 body.out nav,body.out #app,body.setup nav,body.setup #app{display:none}
 body:not(.out) #auth{display:none}body:not(.setup) #setup{display:none}
+.switch{position:absolute;top:14px;right:max(4vw,16px);z-index:2;display:flex;gap:2px;padding:4px;border-radius:999px;background:rgba(20,12,10,.55);backdrop-filter:blur(6px)}
+.switch a{display:flex;align-items:center;min-height:38px;padding:0 16px;border-radius:999px;color:#fff;text-decoration:none;font-weight:600;font-size:14px}
+.switch a.on{background:#fff;color:#2b241e}
+body.out .switch,body.setup .switch{display:none}
+#wban{display:none;position:absolute;inset:0;width:100%;height:100%}
+body.wed .hero img{display:none}body.wed #wban{display:block}
+#wnav{display:none}body.wed #nav{display:none}body.wed #wnav{display:flex}
+body.wed{--bg:light-dark(#fffaf4,#1c0d10);--ink:light-dark(#3a0d16,#f7e9dc);--mute:light-dark(#7d5a5f,#cfb0aa);--line:light-dark(#f0dccb,#45222a);--panel:light-dark(#fcefe2,#2a1318);--blue:light-dark(#8c1c2e,#f2a7ae);--brick:light-dark(#e08a00,#f5b335);--red:light-dark(#b3261e,#ff8a80);--bp:#5e1020;--bp2:#4a0c19;--on:light-dark(#fff,#1c0d10)}
+.pill.booked,.pill.yes,.pill.paid{background:var(--blue);border-color:var(--blue);color:var(--on)}
+.pill.no{color:var(--red);border-color:var(--red)}
+.who-tag{display:inline-block;font-size:13px;padding:1px 9px;border-radius:12px;background:var(--line);color:var(--ink);white-space:nowrap;margin-left:6px;font-weight:500}
+.figs4{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:12px;margin-bottom:18px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.filters select,.filters input{width:auto;min-width:170px;flex:1 1 170px;max-width:280px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.card{background:var(--panel);border-radius:12px;padding:16px;display:grid;gap:4px;align-content:start}
+.card .meta{color:var(--mute);font-size:14px}
+.card .acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.wov{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;margin-bottom:28px}
+.big{font:700 clamp(48px,7vw,80px)/1 'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums;color:#f5b335}
+.agenda{list-style:none;margin:16px 0 0;padding:0}
+.agenda li{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:14px;padding:10px 0;border-top:1px solid rgba(255,255,255,.18)}
+.agenda .d{font:700 30px/1 'Cormorant Garamond',serif;font-variant-numeric:lining-nums;text-align:right;color:#fff}
+.agenda .d small{display:block;font:500 13px Inter,sans-serif;color:#e9cfc2}
+.agenda b{font-weight:600}.agenda span{color:#e9cfc2;font-size:14px}
+.agenda li.past{opacity:.55}
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.chk{display:flex;flex-wrap:wrap;gap:6px 16px}
+.chk label{display:flex;align-items:center;gap:6px;font-weight:400;font-size:15px}
+.chk input{width:20px;height:20px;min-height:20px;accent-color:var(--blue)}
+a.tel{color:inherit;white-space:nowrap}
+@media(max-width:860px){.wov{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.switch{top:10px}.switch a{padding:0 12px}}
 </style>
 
 </head>
@@ -155,6 +188,8 @@ body:not(.out) #auth{display:none}body:not(.setup) #setup{display:none}
 <body class="out">
 <header>
  <div class="hero">
+  <svg id="wban" viewBox="0 0 1600 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+  <div class="switch" id="switch" role="tablist" aria-label="Planner"><a href="#overview" data-m="house">House</a><a href="#w-overview" data-m="wed">Marriage</a></div>
   <img src="img/house.jpg" srcset="img/house-800.jpg 800w, img/house.jpg 1600w" sizes="100vw" alt="3D render of our house: a two-storey classical villa with a pediment, columns and arched windows">
   <div class="top wrap">
    <div><h1 id="pname">House Planner</h1><p class="sub" id="psub">Plan, track and share the building of your home</p></div>
@@ -164,6 +199,9 @@ body:not(.out) #auth{display:none}body:not(.setup) #setup{display:none}
  <div class="wrap">
   <nav id="nav">
    <a href="#overview">Overview</a><a href="#budget">Budget</a><a href="#timeline">Timeline</a><a href="#tasks">Tasks</a><a href="#rooms">Rooms &amp; materials</a><a href="#project">Family &amp; project</a>
+  </nav>
+  <nav id="wnav">
+   <a href="#w-overview">Overview</a><a href="#w-events">Events</a><a href="#w-guests">Guests &amp; RSVP</a><a href="#w-budget">Budget &amp; vendors</a><a href="#w-tasks">Tasks &amp; shopping</a><a href="#w-details">Wedding details</a>
   </nav>
  </div>
 </header>
@@ -253,9 +291,69 @@ body:not(.out) #auth{display:none}body:not(.setup) #setup{display:none}
    <p class="msg ok" id="bkmsg" role="status"></p>
   </div>
  </section>
+ <section data-v="w-setup">
+  <div style="max-width:560px">
+  <h2 style="margin-bottom:6px">Start planning the wedding</h2>
+  <p class="note" style="margin-bottom:16px">We'll add the usual functions (Roka, Mehendi, Haldi, Sangeet, Wedding, Reception) around your date, budget categories, and a starter checklist. Everyone in the family can see and edit it.</p>
+  <form class="form" id="wsform">
+   <label>Wedding name<input id="ws-name" placeholder="Rahul weds Priya" required></label>
+   <label>Wedding date<input id="ws-date" type="date"></label>
+   <label>Total wedding budget (₹)<input id="ws-budget" type="number" min="0" step="1000" placeholder="2500000"></label>
+   <label>City<input id="ws-city" placeholder="Jaipur"></label>
+   <button class="btn pri">Start planning</button>
+   <p class="msg" id="wsmsg" role="status"></p>
+  </form>
+  </div>
+ </section>
+ <section data-v="w-overview">
+  <div class="wov"><div class="sheet" id="wcount"></div><div class="figs" id="wfigs"></div></div>
+  <div class="head"><h2>Who is doing what</h2></div>
+  <div class="people" id="wpeople"></div>
+ </section>
+ <section data-v="w-events">
+  <div class="head"><h2 id="wetitle">Events</h2><button class="btn pri" data-add="wevents">Add event</button></div>
+  <div class="cards" id="wevents"></div>
+  <p class="note">Click a status to move it from planned to booked to done. Guest numbers count everyone invited to that function who hasn't said no.</p>
+ </section>
+ <section data-v="w-guests">
+  <div class="head"><h2 id="wgtitle">Guests</h2><button class="btn pri" data-add="wguests">Add guest</button></div>
+  <div class="figs4" id="wgsum"></div>
+  <div class="filters"><div class="seg" id="gside"><button class="btn sm on" data-gs="all">All</button><button class="btn sm" data-gs="Bride">Bride side</button><button class="btn sm" data-gs="Groom">Groom side</button></div><input id="gq" type="search" placeholder="Search name or phone" aria-label="Search guests"></div>
+  <div class="scroll"><table class="stack" id="wgtab"></table></div>
+ </section>
+ <section data-v="w-budget">
+  <div class="head"><h2 id="wbtitle">Budget</h2><div class="seg"><button class="btn" data-add="wcats">Add category</button><button class="btn" data-add="wvendors">Add vendor</button><button class="btn pri" data-add="wexp">Add expense</button></div></div>
+  <div class="cats" id="wcats"></div>
+  <h3 style="margin-bottom:6px">Vendors</h3>
+  <div class="scroll"><table class="stack" id="wvtab"></table></div>
+  <p class="note" style="margin-bottom:28px">Advances paid to vendors count towards the spent total and their category.</p>
+  <h3 style="margin-bottom:6px">Other expenses</h3>
+  <div class="scroll"><table class="stack" id="wxtab"></table></div>
+ </section>
+ <section data-v="w-tasks">
+  <div class="head"><h2 id="wktitle">Tasks</h2><button class="btn pri" data-add="wtasks">Add task or item</button></div>
+  <div class="filters">
+   <div class="seg" id="wfilt"><button class="btn sm on" data-wf="open">Open</button><button class="btn sm" data-wf="done">Done</button><button class="btn sm" data-wf="all">All</button></div>
+   <div class="seg" id="wkind"><button class="btn sm on" data-wk="all">Everything</button><button class="btn sm" data-wk="task">Tasks</button><button class="btn sm" data-wk="shopping">Shopping</button></div>
+   <select id="wwho" aria-label="Filter by person"></select>
+  </div>
+  <div id="wtlist"></div>
+ </section>
+ <section data-v="w-details">
+  <div class="head"><h2>Wedding details</h2></div>
+  <form class="form" id="wdform">
+   <label>Wedding name<input id="wd-name" required></label>
+   <label>Wedding date<input id="wd-date" type="date"></label>
+   <label>Total wedding budget (₹)<input id="wd-budget" type="number" min="0" step="1000"></label>
+   <label>City<input id="wd-city"></label>
+   <div><button class="btn pri">Save details</button></div>
+  </form>
+  <p class="note" style="margin-top:18px">The marriage planner is shared with the same family as the house. Invite people from <a href="#project">Family &amp; project</a> in the House section.</p>
+ </section>
  </div>
 </main>
 <dialog id="dlg"><form id="dform" class="form" method="dialog"><h3 id="dtitle"></h3><div id="dfields" class="form"></div><div class="btns"><button type="button" class="btn" id="dcancel">Cancel</button><button class="btn pri" id="dsave">Save</button></div></form></dialog>
+<datalist id="wholist"></datalist>
 <div id="toast" role="status"><span id="tmsg"></span><button class="btn sm" id="undo">Undo</button></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -266,16 +364,24 @@ const $=id=>document.getElementById(id);
 if(!window.supabase){$('amsg').textContent='Could not load the sign-in library. Check your internet connection and reload.';}
 const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
 const PARTS=['Site preparation','Foundation','Plinth & columns','Walls','Roof slab','Plumbing & electrical','Plaster & flooring','Paint & finishing'];
-const TBL={cats:'budget_categories',expenses:'expenses',phases:'phases',tasks:'tasks',rooms:'rooms',materials:'materials'};
+const TBL={cats:'budget_categories',expenses:'expenses',phases:'phases',tasks:'tasks',rooms:'rooms',materials:'materials',wcats:'wed_categories',wexp:'wed_expenses',wevents:'wed_events',wguests:'wed_guests',wvendors:'wed_vendors',wtasks:'wed_tasks'};
+const CATX={cats:[['expenses','cat']],wcats:[['wexp','cat'],['wvendors','service']]};
 const SCHEMA={
  cats:{t:'budget category',f:[['name','Category','text'],['plan','Planned budget (₹)','number']]},
  expenses:{t:'expense',f:[['date','Date','date'],['item','What was bought or paid','text'],['cat','Category','select',()=>D.cats.map(c=>c.name)],['amount','Amount (₹)','number'],['paid_to','Paid to','text']]},
  phases:{t:'phase',f:[['name','Phase name','text'],['part','Part of house it builds','select',()=>PARTS],['start_date','Start date','date'],['end_date','End date','date'],['status','Status','select',()=>['planned','active','done']]]},
- tasks:{t:'task',f:[['title','Task','text'],['due','Due date','date'],['pri','Priority','select',()=>['High','Normal','Low']]]},
+ tasks:{t:'task',f:[['title','Task','text'],['due','Due date','date'],['who','Who will do it','who'],['pri','Priority','select',()=>['High','Normal','Low']]]},
  rooms:{t:'room',f:[['name','Room','text'],['floor','Floor','select',()=>['Ground','First','Second','Terrace']],['len','Length (ft)','number'],['wid','Width (ft)','number'],['flooring','Flooring','text'],['paint','Paint colour','text']]},
- materials:{t:'material',f:[['name','Material','text'],['qty','Quantity','number'],['unit','Unit','text'],['rate','Rate per unit (₹)','number'],['status','Status','select',()=>['needed','ordered','delivered']]]}
+ materials:{t:'material',f:[['name','Material','text'],['qty','Quantity','number'],['unit','Unit','text'],['rate','Rate per unit (₹)','number'],['status','Status','select',()=>['needed','ordered','delivered']]]},
+ wevents:{t:'event',f:[['name','Function','text'],['date','Date','date'],['time','Time','time'],['venue','Venue','text'],['who','Who is in charge','who'],['status','Status','select',()=>['planned','booked','done']]]},
+ wguests:{t:'guest',f:[['name','Name or family','text'],['side','Side','select',()=>['Bride','Groom','Both']],['people','Number of people','int'],['phone','Phone','tel'],['events','Invited to','multi',()=>sortEv().map(e=>e.name)],['who','Card given by','who'],['rsvp','RSVP','select',()=>['pending','yes','no']]]},
+ wcats:{t:'budget category',f:[['name','Category','text'],['plan','Planned budget (₹)','number']]},
+ wexp:{t:'expense',f:[['date','Date','date'],['item','What was bought or paid','text'],['cat','Category','select',()=>D.wcats.map(c=>c.name)],['amount','Amount (₹)','number'],['paid_to','Paid to','text'],['who','Paid by','who']]},
+ wvendors:{t:'vendor',f:[['name','Vendor','text'],['service','Category','select',()=>D.wcats.map(c=>c.name)],['phone','Phone','tel'],['total','Total price (₹)','number'],['advance','Advance paid (₹)','number'],['who','Who is handling it','who'],['status','Status','select',()=>['enquiry','booked','paid']]]},
+ wtasks:{t:'task or item',f:[['title','Task or item','text'],['kind','Type','select',()=>['task','shopping']],['due','Due date','date'],['who','Who will do it','who'],['pri','Priority','select',()=>['High','Normal','Low']]]}
 };
-let D={settings:{},cats:[],expenses:[],phases:[],tasks:[],rooms:[],materials:[],members:[],invites:[]},HOME=null,USER=null,chan=null;
+const CYC={'wevents.status':['planned','booked','done'],'wguests.rsvp':['pending','yes','no'],'wvendors.status':['enquiry','booked','paid']};
+let D={settings:{},cats:[],expenses:[],phases:[],tasks:[],rooms:[],materials:[],members:[],invites:[],wcats:[],wexp:[],wevents:[],wguests:[],wvendors:[],wtasks:[]},HOME=null,USER=null,chan=null;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const inr=n=>'₹'+Math.round(+n||0).toLocaleString('en-IN');
 const lakh=n=>(n=+n||0)>=1e7?'₹'+(n/1e7).toFixed(2)+' Cr':n>=1e5?'₹'+(n/1e5).toFixed(1)+' L':inr(n);
@@ -296,9 +402,9 @@ async function db(p,ok){const{error}=await p;if(error){toast('Not saved: '+error
 async function load(){
  if(!HOME)return;
  const q=t=>sb.from(t).select('*').eq('home_id',HOME).order('created_at');
- const r=await Promise.all([sb.from('homes').select('*').eq('id',HOME).single(),q('budget_categories'),q('expenses'),q('phases'),q('tasks'),q('rooms'),q('materials'),q('home_members'),q('home_invites')]);
+ const r=await Promise.all([sb.from('homes').select('*').eq('id',HOME).single(),q('budget_categories'),q('expenses'),q('phases'),q('tasks'),q('rooms'),q('materials'),q('home_members'),q('home_invites'),q('wed_categories'),q('wed_expenses'),q('wed_events'),q('wed_guests'),q('wed_vendors'),q('wed_tasks')]);
  const bad=r.find(x=>x.error);if(bad){toast('Could not load: '+bad.error.message);return}
- [D.settings,D.cats,D.expenses,D.phases,D.tasks,D.rooms,D.materials,D.members,D.invites]=r.map(x=>x.data);
+ [D.settings,D.cats,D.expenses,D.phases,D.tasks,D.rooms,D.materials,D.members,D.invites,D.wcats,D.wexp,D.wevents,D.wguests,D.wvendors,D.wtasks]=r.map(x=>x.data);
  render();
 }
 let lt;const reload=()=>{clearTimeout(lt);lt=setTimeout(load,350)};
@@ -322,15 +428,16 @@ $('aform').addEventListener('submit',async e=>{
   if(!data.session){m.className='msg ok';m.textContent='Account created. Open the confirmation email we sent you, then sign in here.';authMode(false);$('amsg').className='msg ok';$('amsg').textContent='Account created. Open the confirmation email we sent you, then sign in here.'}
  }else{const{error}=await sb.auth.signInWithPassword({email,password});if(error){m.textContent=error.message==='Email not confirmed'?'Please confirm your email first: open the link we sent you.':error.message}}
 });
+const setS=v=>{document.body.classList.toggle('out',v==='out');document.body.classList.toggle('setup',v==='setup')};
 async function start(session){
  USER=session?.user||null;HOME=null;
- if(!USER){document.body.className='out';$('who').innerHTML='';$('pname').textContent='House Planner';$('psub').textContent='Plan, track and share the building of your home';return}
+ if(!USER){setS('out');$('who').innerHTML='';$('pname').textContent='House Planner';$('psub').textContent='Plan, track and share the building of your home';return}
  $('who').innerHTML=`<span class="sync off"></span>${esc(USER.email)}<button class="btn sm" id="out">Sign out</button>`;
  await sb.rpc('accept_invites');
  const{data,error}=await sb.from('home_members').select('home_id,created_at').eq('user_id',USER.id).order('created_at');
  if(error){toast('Could not load your house: '+error.message);return}
- if(!data.length){document.body.className='setup';$('pname').textContent='Welcome';$('psub').textContent='';return}
- HOME=data[0].home_id;document.body.className='';route();await load();live();
+ if(!data.length){setS('setup');$('pname').textContent='Welcome';$('psub').textContent='';return}
+ HOME=data[0].home_id;setS('');route();await load();live();
 }
 $('sform').addEventListener('submit',async e=>{
  e.preventDefault();$('smsg').textContent='Creating…';
@@ -423,7 +530,7 @@ function tasks(){
  const open=D.tasks.filter(t=>!t.done).length;
  $('ktitle').textContent=`${open} open task${open===1?'':'s'}`;
  const l=D.tasks.filter(t=>filt==='all'||(filt==='done')===!!t.done).sort((a,b)=>(a.due||'9').localeCompare(b.due||'9'));
- $('tlist').innerHTML=l.map(t=>{const late=!t.done&&t.due&&pd(t.due)<TODAY;return `<div class="task ${t.done?'done':''}"><input type="checkbox" data-tick="${esc(t.id)}" ${t.done?'checked':''} aria-label="Mark done"><div class="t">${esc(t.title)}<small class="${late?'late':''}">${late?'Overdue, ':'Due '}${fd(t.due)}</small></div><span class="pill ${esc(t.pri)}">${esc(t.pri)}</span><button class="btn sm" data-edit="tasks" data-id="${esc(t.id)}">Edit</button><button class="btn sm del" data-del="tasks" data-id="${esc(t.id)}" aria-label="Delete">✕</button></div>`}).join('')||`<p class="empty">${filt==='done'?'Nothing finished yet.':'No tasks here. Add one to get started.'}</p>`;
+ $('tlist').innerHTML=l.map(t=>{const late=!t.done&&t.due&&pd(t.due)<TODAY;return `<div class="task ${t.done?'done':''}"><input type="checkbox" data-tick="${esc(t.id)}" ${t.done?'checked':''} aria-label="Mark done"><div class="t">${esc(t.title)}${t.who?`<span class="who-tag">${esc(t.who)}</span>`:''}<small class="${late?'late':''}">${late?'Overdue, ':'Due '}${fd(t.due)}</small></div><span class="pill ${esc(t.pri)}">${esc(t.pri)}</span><button class="btn sm" data-edit="tasks" data-id="${esc(t.id)}">Edit</button><button class="btn sm del" data-del="tasks" data-id="${esc(t.id)}" aria-label="Delete">✕</button></div>`}).join('')||`<p class="empty">${filt==='done'?'Nothing finished yet.':'No tasks here. Add one to get started.'}</p>`;
 }
 
 function rooms(){
@@ -443,17 +550,113 @@ function family(){
 
 function project(){const s=D.settings;$('f-name').value=s.name||'';$('f-budget').value=s.budget||'';$('f-plot').value=s.plot||'';$('f-loc').value=s.loc||''}
 
-function render(){
- const s=D.settings;$('pname').textContent=s.name||'Our House';
- $('psub').textContent=[s.plot?`${(+s.plot).toLocaleString('en-IN')} sq.ft plot`:'',s.loc,`Budget ${lakh(s.budget)}`].filter(Boolean).join(', ');
- house();overview();budget();timeline();tasks();rooms();family();
- if(!$('pform').contains(document.activeElement))project();
+/* ---------- marriage planner ---------- */
+const sortEv=()=>[...D.wevents].sort((a,b)=>(a.date||'9').localeCompare(b.date||'9')||(a.time||'').localeCompare(b.time||''));
+const wtag=w=>w?`<span class="who-tag">${esc(w)}</span>`:'';
+const wd=s=>{const d=pd(s);return d?d.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'}):'Date not set'};
+const t12=t=>{if(!t)return'';const[h,m]=t.split(':').map(Number);return `${(h%12)||12}:${String(m).padStart(2,'0')} ${h<12?'am':'pm'}`};
+const days=()=>{const d=pd(D.settings.wed_date);return d?Math.round((d-TODAY)/864e5):null};
+const countTxt=()=>{const n=days();return n===null?'Set the wedding date':n>1?`${n} days to go`:n===1?'Tomorrow':n===0?'Today':`${-n} days since the wedding`};
+const wspent=()=>D.wexp.reduce((a,e)=>a+(+e.amount||0),0)+D.wvendors.reduce((a,v)=>a+(+v.advance||0),0);
+const heads=l=>l.reduce((a,g)=>a+(+g.people||0),0);
+function wban(){
+ let s=1234567;const rnd=()=>(s=s*16807%2147483647)/2147483647;
+ let o=`<defs><linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a1428"/><stop offset="1" stop-color="#3f0a15"/></linearGradient><radialGradient id="wl" cx=".8" cy=".55" r=".5"><stop offset="0" stop-color="#f5b335" stop-opacity=".35"/><stop offset="1" stop-color="#f5b335" stop-opacity="0"/></radialGradient></defs><rect width="1600" height="400" fill="url(#wg)"/><rect width="1600" height="400" fill="url(#wl)"/>`;
+ for(let x=0;x<1600;x+=40)o+=`<path d="M${x} 0L${x+20} 34L${x+40} 0Z" fill="${(x/40)%2?'#2f7d3a':'#e2457a'}"/>`;
+ o+=`<path d="M0 6Q400 40 800 6T1600 6" stroke="#f7c531" stroke-width="4" fill="none"/>`;
+ for(let x=24;x<1600;x+=58){const len=x>1080&&x<1540?60+rnd()*40:90+rnd()*190;for(let y=40,i=0;y<len;y+=15,i++)o+=`<circle cx="${x}" cy="${y}" r="${8-i%2}" fill="${i%3===2?'#f7c531':'#f29a12'}"/>`;o+=`<path d="M${x} ${len+2}l-6 14h12z" fill="#2f7d3a"/>`}
+ const mx=1310;
+ o+=`<g stroke="#f5c96a" stroke-width="5" fill="none"><path d="M${mx-170} 382H${mx+170}"/><path d="M${mx-190} 396H${mx+190}"/><path d="M${mx-140} 382V230M${mx+140} 382V230M${mx-80} 382V250M${mx+80} 382V250"/><path d="M${mx-160} 230Q${mx} 120 ${mx+160} 230Z"/><path d="M${mx-150} 236H${mx+150}"/><circle cx="${mx}" cy="140" r="10"/></g>`;
+ for(let i=0;i<9;i++){const x=mx-140+i*35;o+=`<path d="M${x} 238q17 26 35 0" stroke="#f29a12" stroke-width="7" fill="none" stroke-linecap="round"/>`}
+ for(let i=0;i<5;i++){const x=mx-100+i*50;o+=`<path d="M${x-12} 372q12 14 24 0z" fill="#c9752a"/><path d="M${x} 352q7 10 0 18q-7 -8 0 -18z" fill="#ffd36b"/>`}
+ $('wban').innerHTML=o;
+}
+wban();
+
+function wOverview(){
+ const ev=sortEv(),b=+D.settings.wed_budget||0,sp=wspent(),pct=b?sp/b*100:0;
+ const gl=D.wguests.filter(g=>g.rsvp!=='no'),yes=D.wguests.filter(g=>g.rsvp==='yes');
+ const open=D.wtasks.filter(t=>!t.done),shop=open.filter(t=>t.kind==='shopping').length;
+ const booked=D.wvendors.filter(v=>v.status!=='enquiry').length,due=D.wvendors.reduce((a,v)=>a+Math.max((+v.total||0)-(+v.advance||0),0),0);
+ const late=open.filter(t=>t.due&&pd(t.due)<TODAY).length;
+ $('wcount').innerHTML=`<div class="big">${esc(countTxt())}</div><div style="color:#e9cfc2;margin-top:6px">${esc(wd(D.settings.wed_date))}${D.settings.wed_city?', '+esc(D.settings.wed_city):''}</div>
+  <ul class="agenda">${ev.map(e=>{const d=pd(e.date);return `<li class="${d&&d<TODAY?'past':''}"><div class="d">${d?d.getDate():'–'}<small>${d?d.toLocaleDateString('en-IN',{month:'short',weekday:'short'}):''}</small></div><div><b>${esc(e.name)}</b>${e.who?` <span>· ${esc(e.who)}</span>`:''}<br><span>${[t12(e.time),e.venue].filter(Boolean).map(esc).join(', ')||'Time and venue not set'}</span></div></li>`}).join('')||'<li><div></div><div><span>No events yet.</span></div></li>'}</ul>`;
+ $('wfigs').innerHTML=`
+ <div class="fig2"><span>Spent of ${lakh(b)}</span><b>${lakh(sp)}</b><div class="meter"><i class="${pct>100?'over':''}" style="width:${Math.min(pct,100)}%"></i></div><span>${pct.toFixed(0)}% used, ${lakh(Math.max(b-sp,0))} left</span></div>
+ <div class="fig2"><span>Guests coming</span><b>${heads(yes)} of ${heads(gl)}</b><div class="meter"><i style="width:${heads(gl)?heads(yes)/heads(gl)*100:0}%"></i></div><span>${(n=>`${n} famil${n===1?'y':'ies'} yet to reply`)(D.wguests.filter(g=>g.rsvp==='pending').length)}</span></div>
+ <div class="fig2"><span>Open tasks</span><b>${open.length}</b><span class="${late?'late':''}">${late?late+' overdue':'Nothing overdue'}${shop?`, ${shop} to buy`:''}</span></div>
+ <div class="fig2"><span>Vendors booked</span><b>${booked} of ${D.wvendors.length}</b><span>${lakh(due)} still to pay</span></div>`;
+ const P={};const add=(w,txt,when)=>{const k=w||'Not assigned';(P[k]=P[k]||[]).push([txt,when])};
+ open.forEach(t=>add(t.who,(t.kind==='shopping'?'Buy: ':'')+t.title,t.due));
+ D.wevents.filter(e=>e.status!=='done'&&e.who).forEach(e=>add(e.who,'In charge of '+e.name,e.date));
+ D.wvendors.filter(v=>v.status!=='paid'&&v.who).forEach(v=>add(v.who,'Vendor: '+v.name,null));
+ const keys=Object.keys(P).sort((a,b)=>(a==='Not assigned')-(b==='Not assigned')||P[b].length-P[a].length);
+ $('wpeople').innerHTML=keys.map(k=>{const l=P[k].sort((a,b)=>(a[1]||'9').localeCompare(b[1]||'9'));return `<div class="card"><h3>${esc(k)}</h3><span class="meta">${l.length} open item${l.length===1?'':'s'}</span><ul class="list">${l.slice(0,5).map(([t,w])=>`<li><span>${esc(t)}</span>${w?`<span class="when ${pd(w)<TODAY?'late':''}">${fd(w)}</span>`:''}</li>`).join('')}${l.length>5?`<li><span class="meta">and ${l.length-5} more</span></li>`:''}</ul></div>`}).join('')||'<p class="empty">Nothing open. Add tasks and pick who will do them.</p>';
 }
 
+function wEvents(){
+ const ev=sortEv();$('wetitle').textContent=`${ev.length} function${ev.length===1?'':'s'}`;
+ $('wevents').innerHTML=ev.map(e=>{const inv=heads(D.wguests.filter(g=>g.rsvp!=='no'&&(g.events||'').split(',').map(x=>x.trim()).includes(e.name)));
+  return `<div class="card"><h3>${esc(e.name)}</h3><span class="meta">${esc(wd(e.date))}${e.time?', '+t12(e.time):''}</span><span>${esc(e.venue||'Venue not set')}</span><span class="meta">${inv} guest${inv===1?'':'s'} invited${e.who?'':', no one in charge yet'}${wtag(e.who)}</span>
+  <div class="acts"><button class="pill ${esc(e.status)}" data-cyc="wevents.status" data-id="${esc(e.id)}">${esc(e.status)}</button><button class="btn sm" data-edit="wevents" data-id="${esc(e.id)}">Edit</button><button class="btn sm del" data-del="wevents" data-id="${esc(e.id)}">Delete</button></div></div>`}).join('')||'<p class="empty">No events yet.</p>';
+}
+
+let gside='all';
+function wGuests(){
+ const all=D.wguests,coming=all.filter(g=>g.rsvp!=='no');
+ $('wgtitle').textContent=`${heads(coming)} guests`;
+ $('wgsum').innerHTML=[[`${all.length} families`,'On the list'],[heads(coming.filter(g=>g.side==='Bride')),'Bride side people'],[heads(coming.filter(g=>g.side==='Groom')),'Groom side people'],[heads(all.filter(g=>g.rsvp==='yes')),'Confirmed people']].map(([v,l])=>`<div class="fig2"><span>${l}</span><b>${esc(v)}</b></div>`).join('');
+ const q=$('gq').value.trim().toLowerCase();
+ const l=all.filter(g=>(gside==='all'||g.side===gside||g.side==='Both')&&(!q||(g.name+' '+g.phone).toLowerCase().includes(q))).sort((a,b)=>a.name.localeCompare(b.name));
+ $('wgtab').innerHTML=`<thead><tr><th>Name</th><th>Side</th><th class="num">People</th><th>Phone</th><th>Invited to</th><th>Card by</th><th>RSVP</th><th></th></tr></thead><tbody>${l.map(g=>`<tr><td data-l="Name"><b>${esc(g.name)}</b></td><td data-l="Side">${esc(g.side)}</td><td data-l="People" class="num">${+g.people||0}</td><td data-l="Phone">${g.phone?`<a class="tel" href="tel:${esc(g.phone.replace(/[^\d+]/g,''))}">${esc(g.phone)}</a>`:''}</td><td data-l="Invited to">${esc(g.events)}</td><td data-l="Card by">${esc(g.who)}</td><td data-l="RSVP"><button class="pill ${esc(g.rsvp)}" data-cyc="wguests.rsvp" data-id="${esc(g.id)}">${esc(g.rsvp)}</button></td>${act('wguests',g.id)}</tr>`).join('')||`<tr><td colspan="8" class="empty">${all.length?'No guests match.':'No guests yet. Add families one by one.'}</td></tr>`}</tbody>`;
+}
+
+function wBudget(){
+ const b=+D.settings.wed_budget||0,sp=wspent();
+ $('wbtitle').textContent=`${lakh(sp)} spent of ${lakh(b)}`;
+ $('wcats').innerHTML=D.wcats.map(c=>{const s=D.wexp.filter(e=>e.cat===c.name).reduce((a,e)=>a+(+e.amount||0),0)+D.wvendors.filter(v=>v.service===c.name).reduce((a,v)=>a+(+v.advance||0),0),p=c.plan?s/c.plan*100:0;
+  return `<div class="cat"><button data-edit="wcats" data-id="${esc(c.id)}">${esc(c.name)}</button><div class="meter"><i class="${p>100?'over':''}" style="width:${Math.min(p,100)}%"></i></div><span class="v">${lakh(s)} of ${lakh(c.plan)}</span></div>`}).join('')||'<p class="empty">No categories yet.</p>';
+ const tot=D.wvendors.reduce((a,v)=>a+(+v.total||0),0),adv=D.wvendors.reduce((a,v)=>a+(+v.advance||0),0);
+ $('wvtab').innerHTML=`<thead><tr><th>Vendor</th><th>Phone</th><th class="num">Total</th><th class="num">Advance</th><th class="num">Balance</th><th>Handled by</th><th>Status</th><th></th></tr></thead><tbody>${D.wvendors.map(v=>`<tr><td data-l="Vendor"><b>${esc(v.name)}</b><br><small class="meta">${esc(v.service)}</small></td><td data-l="Phone">${v.phone?`<a class="tel" href="tel:${esc(v.phone.replace(/[^\d+]/g,''))}">${esc(v.phone)}</a>`:''}</td><td data-l="Total" class="num">${inr(v.total)}</td><td data-l="Advance" class="num">${inr(v.advance)}</td><td data-l="Balance" class="num">${inr(Math.max((+v.total||0)-(+v.advance||0),0))}</td><td data-l="Handled by">${esc(v.who)}</td><td data-l="Status"><button class="pill ${esc(v.status)}" data-cyc="wvendors.status" data-id="${esc(v.id)}">${esc(v.status)}</button></td>${act('wvendors',v.id)}</tr>`).join('')||'<tr><td colspan="8" class="empty">No vendors yet.</td></tr>'}</tbody><tfoot><tr><td data-l="Total" colspan="2">Total</td><td class="num">${inr(tot)}</td><td class="num">${inr(adv)}</td><td class="num">${inr(Math.max(tot-adv,0))}</td><td colspan="3"></td></tr></tfoot>`;
+ const ex=[...D.wexp].sort((a,b)=>(b.date||'').localeCompare(a.date||'')),es=D.wexp.reduce((a,e)=>a+(+e.amount||0),0);
+ $('wxtab').innerHTML=`<thead><tr><th>Date</th><th>Item</th><th>Category</th><th>Paid to</th><th>Paid by</th><th class="num">Amount</th><th></th></tr></thead><tbody>${ex.map(e=>`<tr><td data-l="Date" class="when">${fd(e.date)}</td><td data-l="Item">${esc(e.item)}</td><td data-l="Category">${esc(e.cat)}</td><td data-l="Paid to">${esc(e.paid_to)}</td><td data-l="Paid by">${esc(e.who)}</td><td data-l="Amount" class="num">${inr(e.amount)}</td>${act('wexp',e.id)}</tr>`).join('')||'<tr><td colspan="7" class="empty">No expenses yet.</td></tr>'}</tbody><tfoot><tr><td data-l="Total" colspan="5">Total</td><td class="num">${inr(es)}</td><td></td></tr></tfoot>`;
+}
+
+let wf='open',wk='all';
+function wTasks(){
+ const sel=$('wwho'),cur=sel.value,names=[...new Set(D.wtasks.map(t=>t.who).filter(Boolean))].sort();
+ sel.innerHTML=`<option value="">Everyone</option>${names.map(n=>`<option ${n===cur?'selected':''}>${esc(n)}</option>`).join('')}<option value="-" ${cur==='-'?'selected':''}>Not assigned</option>`;
+ const who=sel.value,open=D.wtasks.filter(t=>!t.done).length;
+ $('wktitle').textContent=`${open} open`;
+ const l=D.wtasks.filter(t=>(wf==='all'||(wf==='done')===!!t.done)&&(wk==='all'||t.kind===wk)&&(!who||(who==='-'?!t.who:t.who===who))).sort((a,b)=>(a.due||'9').localeCompare(b.due||'9'));
+ $('wtlist').innerHTML=l.map(t=>{const late=!t.done&&t.due&&pd(t.due)<TODAY;return `<div class="task ${t.done?'done':''}"><input type="checkbox" data-wtick="${esc(t.id)}" ${t.done?'checked':''} aria-label="Mark done"><div class="t">${esc(t.title)}${wtag(t.who)}<small class="${late?'late':''}">${t.kind==='shopping'?'Shopping, ':''}${late?'overdue, ':'due '}${fd(t.due)}</small></div><span class="pill ${esc(t.pri)}">${esc(t.pri)}</span><button class="btn sm" data-edit="wtasks" data-id="${esc(t.id)}">Edit</button><button class="btn sm del" data-del="wtasks" data-id="${esc(t.id)}" aria-label="Delete">✕</button></div>`}).join('')||'<p class="empty">Nothing here.</p>';
+}
+
+function wDetails(){const s=D.settings;$('wd-name').value=s.wed_name||'';$('wd-date').value=s.wed_date||'';$('wd-budget').value=s.wed_budget||'';$('wd-city').value=s.wed_city||''}
+
+function header(){
+ const s=D.settings;if(!HOME||!s.id)return;
+ if(document.body.classList.contains('wed')){$('pname').textContent=s.wed_name||'Marriage Planning';$('psub').textContent=s.wed_started?[wd(s.wed_date),s.wed_city,countTxt()].filter(Boolean).join(', '):'Plan every function, guest and rupee together'}
+ else{$('pname').textContent=s.name||'Our House';$('psub').textContent=[s.plot?`${(+s.plot).toLocaleString('en-IN')} sq.ft plot`:'',s.loc,`Budget ${lakh(s.budget)}`].filter(Boolean).join(', ')}
+}
+
+function render(){
+ house();overview();budget();timeline();tasks();rooms();family();
+ wOverview();wEvents();wGuests();wBudget();wTasks();
+ if(!$('pform').contains(document.activeElement))project();
+ if(!$('wdform').contains(document.activeElement))wDetails();
+ route();
+}
+
+const HV=['overview','budget','timeline','tasks','rooms','project'],WV=['w-overview','w-events','w-guests','w-budget','w-tasks','w-details'];
 function route(){
- const v=(location.hash||'#overview').slice(1),ok=['overview','budget','timeline','tasks','rooms','project'].includes(v)?v:'overview';
+ const v=(location.hash||'#overview').slice(1);let ok=HV.includes(v)||WV.includes(v)?v:'overview';
+ const wed=ok.startsWith('w-');document.body.classList.toggle('wed',wed);
+ if(wed&&D.settings.id&&!D.settings.wed_started)ok='w-setup';
  document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===ok));
- document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+ok));
+ document.querySelectorAll('#nav a,#wnav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+ok));
+ document.querySelectorAll('#switch a').forEach(a=>{const on=(a.dataset.m==='wed')===wed;a.classList.toggle('on',on);a.setAttribute('aria-selected',on)});
+ header();
 }
 
 /* ---------- editing ---------- */
@@ -463,16 +666,20 @@ function openForm(c,id){
  editing={c,id};
  $('dtitle').textContent=(it?'Edit ':'Add ')+sc.t;
  $('dfields').innerHTML=sc.f.map(([k,l,t,o])=>{const v=it?it[k]:(t==='date'?ymd(TODAY):'');const fid='d-'+k;
-  return t==='select'?`<label>${l}<select id="${fid}">${o().map(x=>`<option ${x==v?'selected':''}>${esc(x)}</option>`).join('')}</select></label>`
-  :`<label>${l}<input id="${fid}" type="${t}" ${t==='number'?'step="any" min="0"':''} value="${esc(v)}" ${['name','title','item'].includes(k)?'required':''}></label>`}).join('');
+  if(t==='select')return `<label>${l}<select id="${fid}">${o().map(x=>`<option ${x==v?'selected':''}>${esc(x)}</option>`).join('')}</select></label>`;
+  if(t==='multi'){const sel=String(v||'').split(',').map(x=>x.trim()),opts=o();return `<div><label style="margin-bottom:6px">${l}</label><div class="chk" id="${fid}" role="group">${opts.map(x=>`<label><input type="checkbox" value="${esc(x)}" ${sel.includes(x)?'checked':''}>${esc(x)}</label>`).join('')||'<span class="note">Add events first.</span>'}</div></div>`}
+  const ty=t==='int'?'number':t==='who'?'text':t,dv=it?v:t==='int'?1:v;
+  return `<label>${l}<input id="${fid}" type="${ty}" ${t==='number'?'step="any" min="0"':t==='int'?'step="1" min="0"':''} ${t==='who'?'list="wholist" placeholder="Name, e.g. Papa or Rahul" autocomplete="off"':''} value="${esc(dv)}" ${['name','title','item'].includes(k)?'required':''}></label>`}).join('');
+ const W=new Set();for(const k of ['tasks','wtasks','wevents','wvendors','wguests','wexp'])D[k].forEach(x=>x.who&&W.add(x.who));D.members.forEach(m=>m.email&&W.add(m.email));
+ $('wholist').innerHTML=[...W].sort().map(n=>`<option value="${esc(n)}">`).join('');
  $('dlg').showModal();
 }
 $('dform').addEventListener('submit',async e=>{
  e.preventDefault();const{c,id}=editing,sc=SCHEMA[c],o={};
- sc.f.forEach(([k,,t])=>{const v=$('d-'+k).value;o[k]=t==='number'?(v===''?0:+v):t==='date'?(v||null):v.trim()});
+ sc.f.forEach(([k,,t])=>{if(t==='multi'){o[k]=[...$('d-'+k).querySelectorAll('input:checked')].map(x=>x.value).join(', ');return}const v=$('d-'+k).value;o[k]=t==='number'?(v===''?0:+v):t==='int'?(parseInt(v,10)||0):t==='date'?(v||null):v.trim()});
  $('dlg').close();
  if(id){const it=D[c].find(x=>x.id===id),old=it.name;Object.assign(it,o);render();
-  if(await db(sb.from(TBL[c]).update(o).eq('id',id))&&c==='cats'&&old!==o.name){D.expenses.forEach(x=>{if(x.cat===old)x.cat=o.name});await db(sb.from('expenses').update({cat:o.name}).eq('home_id',HOME).eq('cat',old))}
+  if(await db(sb.from(TBL[c]).update(o).eq('id',id))&&CATX[c]&&old!==o.name)for(const[k,f]of CATX[c]){D[k].forEach(x=>{if(x[f]===old)x[f]=o.name});await db(sb.from(TBL[k]).update({[f]:o.name}).eq('home_id',HOME).eq(f,old))}
  }else{const row=Object.assign({id:uid(),home_id:HOME},o);D[c].push(row);render();await db(sb.from(TBL[c]).insert(row))}
 });
 $('dcancel').onclick=()=>$('dlg').close();
@@ -487,15 +694,27 @@ document.addEventListener('click',async e=>{
  if(d.add)openForm(d.add);
  else if(d.edit)openForm(d.edit,d.id);
  else if(d.del){const i=D[d.del].findIndex(x=>x.id===d.id);if(i<0)return;
-  if(d.del==='cats'&&D.expenses.some(x=>x.cat===D.cats[i].name)){toast('Move this category’s expenses first');return}
+  if(CATX[d.del]&&CATX[d.del].some(([k,f])=>D[k].some(x=>x[f]===D[d.del][i].name))){toast('Move this category’s expenses and vendors first');return}
   const it=D[d.del][i];D[d.del].splice(i,1);render();if(await db(sb.from(TBL[d.del]).delete().eq('id',it.id))){last={c:d.del,it};toast('Deleted '+SCHEMA[d.del].t,true)}}
  else if(d.cycle){const p=D.phases.find(x=>x.id===d.cycle);p.status={planned:'active',active:'done',done:'planned'}[p.status]||'planned';render();await db(sb.from('phases').update({status:p.status}).eq('id',p.id))}
  else if(d.mstat){const m=D.materials.find(x=>x.id===d.mstat);m.status={needed:'ordered',ordered:'delivered',delivered:'needed'}[m.status]||'needed';render();await db(sb.from('materials').update({status:m.status}).eq('id',m.id))}
+ else if(d.cyc){const[c,f]=d.cyc.split('.'),it=D[c].find(x=>x.id===d.id),L=CYC[d.cyc];it[f]=L[(L.indexOf(it[f])+1)%L.length];render();await db(sb.from(TBL[c]).update({[f]:it[f]}).eq('id',it.id))}
+ else if(d.gs){gside=d.gs;document.querySelectorAll('#gside [data-gs]').forEach(b=>b.classList.toggle('on',b===t));wGuests()}
+ else if(d.wf){wf=d.wf;document.querySelectorAll('#wfilt [data-wf]').forEach(b=>b.classList.toggle('on',b===t));wTasks()}
+ else if(d.wk){wk=d.wk;document.querySelectorAll('#wkind [data-wk]').forEach(b=>b.classList.toggle('on',b===t));wTasks()}
  else if(d.f){filt=d.f;document.querySelectorAll('#tfilter [data-f]').forEach(b=>b.classList.toggle('on',b===t));tasks()}
  else if(d.unmember){D.members=D.members.filter(m=>m.user_id!==d.unmember);family();await db(sb.from('home_members').delete().eq('home_id',HOME).eq('user_id',d.unmember),'Removed from the house')}
  else if(d.uninvite){D.invites=D.invites.filter(i=>i.email!==d.uninvite);family();await db(sb.from('home_invites').delete().eq('home_id',HOME).eq('email',d.uninvite),'Invite cancelled')}
 });
-document.addEventListener('change',async e=>{const id=e.target.dataset.tick;if(id){const t=D.tasks.find(x=>x.id===id);t.done=e.target.checked;render();await db(sb.from('tasks').update({done:t.done}).eq('id',id))}});
+document.addEventListener('change',async e=>{const d=e.target.dataset,k=d.tick?'tasks':d.wtick?'wtasks':null;if(!k)return;const id=d.tick||d.wtick,t=D[k].find(x=>x.id===id);t.done=e.target.checked;render();await db(sb.from(TBL[k]).update({done:t.done}).eq('id',id))});
+$('wwho').addEventListener('change',wTasks);
+$('gq').addEventListener('input',wGuests);
+$('wsform').addEventListener('submit',async e=>{
+ e.preventDefault();$('wsmsg').textContent='Setting up…';
+ const{error}=await sb.rpc('start_wedding',{h:HOME,p_name:$('ws-name').value.trim(),p_date:$('ws-date').value||null,p_budget:+$('ws-budget').value||0,p_city:$('ws-city').value.trim()});
+ if(error){$('wsmsg').textContent=error.message;return}$('wsmsg').textContent='';await load();location.hash='w-overview';
+});
+$('wdform').addEventListener('submit',async e=>{e.preventDefault();const o={wed_name:$('wd-name').value.trim()||'Our Wedding',wed_date:$('wd-date').value||null,wed_budget:+$('wd-budget').value||0,wed_city:$('wd-city').value.trim()};Object.assign(D.settings,o);render();await db(sb.from('homes').update(o).eq('id',HOME),'Wedding details saved')});
 
 $('iform').addEventListener('submit',async e=>{
  e.preventDefault();const email=$('i-email').value.trim().toLowerCase();
@@ -506,7 +725,7 @@ $('iform').addEventListener('submit',async e=>{
 });
 $('pform').addEventListener('submit',async e=>{e.preventDefault();const o={name:$('f-name').value.trim()||'Our House',budget:+$('f-budget').value||0,plot:+$('f-plot').value||0,loc:$('f-loc').value.trim()};Object.assign(D.settings,o);render();await db(sb.from('homes').update(o).eq('id',HOME),'Details saved')});
 
-$('copy').onclick=async()=>{const j=JSON.stringify({settings:D.settings,cats:D.cats,expenses:D.expenses,phases:D.phases,tasks:D.tasks,rooms:D.rooms,materials:D.materials});$('bk').value=j;try{await navigator.clipboard.writeText(j);$('bkmsg').textContent='Backup copied. Paste it into a note or email to yourself.'}catch(err){$('bk').select();$('bkmsg').textContent='Backup is in the box above; select it and copy it.'}};
+$('copy').onclick=async()=>{const j=JSON.stringify({settings:D.settings,cats:D.cats,expenses:D.expenses,phases:D.phases,tasks:D.tasks,rooms:D.rooms,materials:D.materials,wedding:{events:D.wevents,guests:D.wguests,categories:D.wcats,expenses:D.wexp,vendors:D.wvendors,tasks:D.wtasks}});$('bk').value=j;try{await navigator.clipboard.writeText(j);$('bkmsg').textContent='Backup copied. Paste it into a note or email to yourself.'}catch(err){$('bk').select();$('bkmsg').textContent='Backup is in the box above; select it and copy it.'}};
 let armed=false;
 $('import').onclick=async()=>{
  const m=$('bkmsg');let o;try{o=JSON.parse($('bk').value);if(!o||typeof o!=='object')throw 0}catch(err){m.textContent='That text is not a valid backup.';return}
