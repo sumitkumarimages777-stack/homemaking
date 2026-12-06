@@ -5,29 +5,33 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Our House Planner</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday: a family's working planner for building their home
-   IDEA the architect's blueprint sheet on the site table, with a ledger beside it
-   PICTURE a front elevation of the house that fills in, phase by phase, as work completes
-   COLOUR blueprint blue band and drawing, white paper, brick red for what's in progress
-   TYPE Archivo (drafting-sheet lettering) + Inter
-   LAYOUT blue title band with tabs; drawing left and figures right on laptop; stacked on phone */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1524);--ink:light-dark(#14233a,#e8eef7);--mute:light-dark(#56667e,#a3b3ca);--line:light-dark(#d8e0eb,#26364f);--panel:light-dark(#f3f6fa,#121e33);--blue:light-dark(#1d4f91,#78a9ee);--brick:light-dark(#b8432a,#ef7f62);--bp:#133a6e;--bp2:#0f2f5a}
+/* VOICE everyday: a family's planner for building their own home
+   IDEA the family's classical villa itself: ivory stone, taupe render, black ironwork, lantern light at dusk
+   PICTURE their 3D render as the banner, and an elevation of that same villa that fills in phase by phase
+   COLOUR ivory ground, espresso ink, taupe and bronze working colours, lantern gold for what's in progress
+   TYPE Cormorant Garamond (carved-stone serif) + Inter
+   LAYOUT photo banner with title on it, tabs below; drawing left and figures right on laptop; stacked on phone */
+:root{color-scheme:light dark;--bg:light-dark(#fbf8f2,#1a1511);--ink:light-dark(#2b241e,#f2eadd);--mute:light-dark(#74675a,#b9ab98);--line:light-dark(#e6dccb,#3a3027);--panel:light-dark(#f3ecdf,#251e18);--blue:light-dark(#6e5a47,#d4bf9f);--brick:light-dark(#b8861f,#e6b85c);--red:light-dark(#a8432c,#ec8a6c);--bp:#3a3029;--bp2:#2a231d;--on:light-dark(#fff,#1a1511)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
-h2{font-size:clamp(24px,3vw,32px);font-weight:800}
-h3{font-size:19px;font-weight:700}
+h1,h2,h3{font-family:'Cormorant Garamond',Georgia,serif;letter-spacing:-.01em;line-height:1.05;margin:0}
+h2{font-size:clamp(28px,3.4vw,38px);font-weight:700}
+h3{font-size:23px;font-weight:700}
 .wrap{max-width:1240px;margin:0 auto;padding-inline:max(4vw,16px)}
-header{background:var(--bp);color:#fff;background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:24px 24px}
-.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 24px;padding-top:24px}
-h1{font-size:clamp(30px,4.4vw,46px);font-weight:800}
-.sub{color:#c9d8ee;font-size:15px;margin:6px 0 0}
-nav{display:flex;gap:4px;overflow-x:auto;margin-top:18px;scrollbar-width:none}
-nav a{flex:none;color:#d6e2f3;text-decoration:none;padding:12px 16px;border-radius:10px 10px 0 0;font-weight:600;font-size:15px}
+header{color:#fff;background:var(--bp)}
+.hero{position:relative;height:clamp(210px,30vw,400px);overflow:hidden;background:#3a3029}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 42%}
+.hero::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(26,20,14,0) 25%,rgba(26,20,14,.88))}
+.hero .top{position:absolute;left:0;right:0;bottom:0;z-index:1;margin:0 auto;padding-bottom:16px;max-width:1240px}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 24px}
+h1{font-size:clamp(36px,5.2vw,60px);font-weight:700;text-shadow:0 2px 12px rgba(0,0,0,.35)}
+.sub{color:#f1e6d4;font-size:15px;margin:4px 0 0}
+nav{display:flex;gap:4px;overflow-x:auto;padding-top:8px;scrollbar-width:none}
+nav a{flex:none;color:#e6d9c4;text-decoration:none;padding:12px 16px;border-radius:10px 10px 0 0;font-weight:600;font-size:15px}
 nav a:hover{color:#fff;background:rgba(255,255,255,.08)}
 nav a.on{background:var(--bg);color:var(--ink)}
 main{padding-block:28px 64px}
@@ -35,41 +39,42 @@ section[data-v]{display:none}section[data-v].on{display:block}
 .head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
 .btn{font:600 15px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
 .btn:hover{border-color:var(--blue)}
-.btn.pri{background:var(--blue);border-color:var(--blue);color:light-dark(#fff,#0c1524)}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:var(--on)}
 .btn.sm{min-height:36px;padding:0 10px;font-size:14px}
-.btn.del{color:var(--brick)}
+.btn.del{color:var(--red)}
 :focus-visible{outline:3px solid var(--brick);outline-offset:2px}
 .ov{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px}
-.sheet{background:var(--bp2);border-radius:14px;padding:18px;color:#fff;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:20px 20px}
+.sheet{background:var(--bp2);border-radius:14px;padding:18px;color:#fff;background-image:linear-gradient(rgba(242,200,115,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(242,200,115,.05) 1px,transparent 1px);background-size:20px 20px}
 .sheet svg{display:block;width:100%;height:auto}
-.sheet .cap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:14px;color:#c9d8ee;border-top:1px solid rgba(255,255,255,.25);padding-top:10px;margin-top:6px}
+.sheet .cap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:14px;color:#d9ccb8;border-top:1px solid rgba(255,255,255,.25);padding-top:10px;margin-top:6px}
 .part{transition:opacity .4s}
 .part.planned{opacity:.5}
-.part.planned *{fill:none;stroke:#cfe0f5;stroke-width:1.5;stroke-dasharray:5 5}
+.part.planned *{fill:none;stroke:#d9ccb8;stroke-width:1.5;stroke-dasharray:5 5}
 .part.planned .fx{display:none}
 .ol{fill:none}
 .steps{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 18px;font-size:14px}
 .steps li{display:flex;justify-content:space-between;gap:8px;border-top:1px solid rgba(255,255,255,.18);padding-top:6px}
-.steps .when{color:#c9d8ee}
+.steps .when{color:#d9ccb8}
 @media(max-width:600px){.steps{grid-template-columns:minmax(0,1fr)}}
 .part.active{opacity:.85;animation:pulse 2.4s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.5}}
 @media(prefers-reduced-motion:reduce){.part.active{animation:none}}
 .figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-content:start}
 .fig2{background:var(--panel);border-radius:12px;padding:14px 16px}
-.fig2 b{display:block;font:800 clamp(24px,3vw,30px)/1.1 Archivo,sans-serif;white-space:nowrap}
+.fig2 b{display:block;font:700 clamp(30px,3.6vw,38px)/1.1 'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums;white-space:nowrap}
+h1,h2,h3{font-variant-numeric:lining-nums}
 .fig2 span{color:var(--mute);font-size:14px}
 .meter{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:8px}
 .meter i{display:block;height:100%;background:var(--blue)}
-.meter i.over{background:var(--brick)}
+.meter i.over{background:var(--red)}
 .panel{background:var(--panel);border-radius:12px;padding:16px;grid-column:1/-1}
 .panel h3{margin-bottom:8px}
 .list{list-style:none;margin:0;padding:0}
 .list li{display:flex;gap:10px;align-items:baseline;justify-content:space-between;padding:7px 0;border-top:1px solid var(--line);font-size:15px}
 .list li:first-child{border-top:0}
 .when{color:var(--mute);font-size:14px;white-space:nowrap}
-.late{color:var(--brick);font-weight:600}
-.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:#c9d8ee}
+.late{color:var(--red);font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:#d9ccb8}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
 .scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:15px}
@@ -93,11 +98,11 @@ tfoot td{font-weight:700;border-bottom:0}
 .bar.done{background:var(--blue)}
 .bar.active{background:var(--brick)}
 .bar.planned{background:transparent;border:2px dashed var(--mute)}
-.today{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--brick);pointer-events:none}
+.today{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--red);pointer-events:none}
 .months{display:flex;justify-content:space-between;color:var(--mute);font-size:13px;margin-left:calc(min(15em,30%) + 12px)}
 .pill{display:inline-block;font-size:13px;padding:2px 10px;border-radius:20px;border:1px solid var(--line);white-space:nowrap;cursor:pointer;background:var(--bg);color:var(--ink);font-family:Inter,sans-serif}
-.pill.done,.pill.delivered{background:var(--blue);border-color:var(--blue);color:light-dark(#fff,#0c1524)}
-.pill.active,.pill.ordered,.pill.High{background:var(--brick);border-color:var(--brick);color:light-dark(#fff,#0c1524)}
+.pill.done,.pill.delivered{background:var(--blue);border-color:var(--blue);color:var(--on)}
+.pill.active,.pill.ordered,.pill.High{background:var(--brick);border-color:var(--brick);color:#2b241e}
 .seg{display:flex;gap:4px;flex-wrap:wrap}
 .seg button{min-height:40px}
 .seg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -113,7 +118,7 @@ label{display:grid;gap:4px;font-weight:600;font-size:14px}
 input,select,textarea{font:16px Inter,sans-serif;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
 textarea{min-height:120px;font-size:14px;font-family:ui-monospace,monospace}
 dialog{border:0;border-radius:14px;padding:22px;width:min(480px,calc(100vw - 32px));background:var(--bg);color:var(--ink);box-shadow:0 10px 40px rgba(0,0,0,.3)}
-dialog::backdrop{background:rgba(10,20,40,.5)}
+dialog::backdrop{background:rgba(30,22,15,.55)}
 dialog .btns{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 8px 8px 16px;border-radius:10px;display:none;align-items:center;gap:12px;z-index:9;font-size:15px}
 #toast.show{display:flex}
@@ -131,12 +136,12 @@ dialog .btns{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
 }
 #auth,#setup{max-width:440px;margin:24px auto}
 #auth h2,#setup h2{margin-bottom:6px}
-.msg{min-height:1.5em;font-size:15px;color:var(--brick)}
+.msg{min-height:1.5em;font-size:15px;color:var(--red)}
 .msg.ok{color:var(--blue)}
-.who{color:#c9d8ee;font-size:14px;text-align:right}
+.who{color:#d9ccb8;font-size:14px;text-align:right}
 .who button{margin-left:8px;background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
 .sync{display:inline-block;width:8px;height:8px;border-radius:50%;background:#7fd18a;margin-right:6px;vertical-align:middle}
-.sync.off{background:#ef7f62}
+.sync.off{background:#e6b85c}
 .fam{list-style:none;margin:0 0 14px;padding:0;max-width:560px}
 .fam li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
 .fam small{color:var(--mute)}
@@ -149,11 +154,14 @@ body:not(.out) #auth{display:none}body:not(.setup) #setup{display:none}
 
 <body class="out">
 <header>
- <div class="wrap">
-  <div class="top">
+ <div class="hero">
+  <img src="img/house.jpg" srcset="img/house-800.jpg 800w, img/house.jpg 1600w" sizes="100vw" alt="3D render of our house: a two-storey classical villa with a pediment, columns and arched windows">
+  <div class="top wrap">
    <div><h1 id="pname">House Planner</h1><p class="sub" id="psub">Plan, track and share the building of your home</p></div>
    <div class="who" id="who"></div>
   </div>
+ </div>
+ <div class="wrap">
   <nav id="nav">
    <a href="#overview">Overview</a><a href="#budget">Budget</a><a href="#timeline">Timeline</a><a href="#tasks">Tasks</a><a href="#rooms">Rooms &amp; materials</a><a href="#project">Family &amp; project</a>
   </nav>
@@ -187,8 +195,8 @@ body:not(.out) #auth{display:none}body:not(.setup) #setup{display:none}
  <section data-v="overview">
   <div class="ov">
    <div class="sheet">
-    <svg id="house" viewBox="0 0 600 360" role="img" aria-label="Front elevation of the house, filled in by construction phase"></svg>
-    <div class="cap"><div class="legend"><span><i class="dot" style="background:#fff"></i>Done</span><span><i class="dot" style="background:#ef7f62"></i>In progress</span><span><i class="dot" style="border:1px dashed #fff"></i>Planned</span></div><span id="nowphase"></span></div>
+    <svg id="house" viewBox="0 0 600 360" role="img" aria-label="Front elevation of our villa, filled in by construction phase"></svg>
+    <div class="cap"><div class="legend"><span><i class="dot" style="background:#fff"></i>Done</span><span><i class="dot" style="background:#e6b85c"></i>In progress</span><span><i class="dot" style="border:1px dashed #fff"></i>Planned</span></div><span id="nowphase"></span></div>
     <ul class="steps" id="steps"></ul>
    </div>
    <div class="figs" id="figs"></div>
@@ -336,18 +344,33 @@ if(sb)sb.auth.onAuthStateChange((ev,session)=>{const id=session?.user?.id||null;
 function house(){
  const st=p=>{const ph=D.phases.filter(x=>x.part===p);return ph.some(x=>x.status==='active')?'active':ph.length&&ph.every(x=>x.status==='done')?'done':ph.some(x=>x.status==='done')?'active':'planned'};
  const g=(p,inner)=>`<g class="part ${st(p)}">${inner}</g>`;
- const br=(x0,y0,c,r)=>{let o='';for(let y=0;y<r;y++)for(let x=-1;x<c;x++)o+=`<rect x="${x0+x*26+(y%2?13:0)}" y="${y0+y*15}" width="24" height="13" rx="1"/>`;return o};
- $('house').innerHTML=`<defs><clipPath id="wc"><rect x="124" y="150" width="352" height="133"/></clipPath><clipPath id="wc2"><rect x="158" y="42" width="222" height="90"/></clipPath></defs>
- <line x1="20" y1="300" x2="580" y2="300" stroke="#fff" stroke-width="2"/>
- ${g('Site preparation',`<rect x="20" y="301" width="560" height="59" fill="#8fb3e0" opacity=".35"/><g stroke="#fff" stroke-width="3"><line x1="96" y1="284" x2="96" y2="304"/><line x1="504" y1="284" x2="504" y2="304"/></g><path d="M96 286 H504" stroke="#fff" stroke-dasharray="4 6"/>`)}
- ${g('Foundation',`<g fill="#d9e6f7"><rect x="110" y="304" width="40" height="38"/><rect x="280" y="304" width="40" height="38"/><rect x="450" y="304" width="40" height="38"/><rect x="100" y="336" width="60" height="10"/><rect x="270" y="336" width="60" height="10"/><rect x="440" y="336" width="60" height="10"/></g>`)}
- ${g('Plinth & columns',`<rect x="104" y="283" width="392" height="17" fill="#fff"/><g fill="#fff"><rect x="114" y="140" width="14" height="143"/><rect x="293" y="140" width="14" height="143"/><rect x="472" y="140" width="14" height="143"/><rect x="146" y="40" width="12" height="100"/><rect x="380" y="40" width="12" height="100"/></g>`)}
- ${g('Walls',`<rect class="ol" x="124" y="150" width="352" height="133"/><rect class="ol" x="158" y="42" width="222" height="90"/><g class="fx" fill="#ef9a7e" clip-path="url(#wc)">${br(124,150,14,9)}</g><g class="fx" fill="#ef9a7e" clip-path="url(#wc2)">${br(158,42,9,6)}</g>`)}
- ${g('Roof slab',`<rect x="96" y="132" width="408" height="14" fill="#fff"/><rect x="138" y="30" width="262" height="12" fill="#fff"/><rect x="400" y="110" width="104" height="22" fill="none" stroke="#fff" stroke-width="3"/><line x1="404" y1="110" x2="404" y2="132" stroke="#fff" stroke-width="3"/>`)}
- ${g('Plumbing & electrical',`<g stroke="#ffd45c" stroke-width="4" fill="none"><path d="M492 40 V296"/><path d="M386 70 H400 V140"/></g><g stroke="#9ff0ff" stroke-width="2" fill="none" stroke-dasharray="6 4"><path d="M130 160 H470"/><path d="M160 58 H380"/></g>`)}
- ${g('Plaster & flooring',`<rect class="fx" x="128" y="146" width="344" height="137" fill="#e9f0fa"/><rect class="fx" x="158" y="42" width="222" height="90" fill="#e9f0fa"/><rect class="fx" x="128" y="276" width="344" height="7" fill="#9fb6d6"/>`)}
- ${g('Paint & finishing',`<rect class="fx" x="128" y="146" width="344" height="137" fill="#f4d9a8"/><rect class="fx" x="158" y="42" width="222" height="90" fill="#cfe3d2"/><rect x="270" y="200" width="60" height="83" rx="3" fill="#7a4a2c"/><circle cx="320" cy="244" r="3" fill="#ffd45c"/><g fill="#9fd0f2" stroke="#fff" stroke-width="3"><rect x="160" y="185" width="70" height="56"/><rect x="370" y="185" width="70" height="56"/><rect x="190" y="62" width="64" height="48"/><rect x="290" y="62" width="64" height="48"/></g><g stroke="#fff" stroke-width="2"><line x1="195" y1="185" x2="195" y2="241"/><line x1="405" y1="185" x2="405" y2="241"/><line x1="222" y1="62" x2="222" y2="110"/><line x1="322" y1="62" x2="322" y2="110"/></g><path d="M40 300 q10 -30 20 0 q10 -36 22 0z" fill="#7fc98a"/><path d="M520 300 q12 -34 24 0 q8 -24 18 0z" fill="#7fc98a"/>`)}`;
- const col={done:'#fff',active:'#ef7f62',planned:'transparent'};
+ const ST_='#efe4d1',TP='#8b7a6a',IR='#1f1c19',GL='#f2c873',GR='#6b8a4e',BK='#c9744f';
+ const br=(x0,y0,x1,y1)=>{let o='';for(let y=y0,r=0;y<y1;y+=10,r++)for(let x=x0-(r%2?10:0);x<x1;x+=20)o+=`<rect x="${x}" y="${y}" width="18" height="8"/>`;return o};
+ const win=(x,y,w,h)=>`<path d="M${x} ${y+h}V${y+w/2}A${w/2} ${w/2} 0 0 1 ${x+w} ${y+w/2}V${y+h}Z" fill="${GL}" stroke="${IR}" stroke-width="3"/><path d="M${x+w/2} ${y+2}V${y+h}M${x} ${y+w/2+4}H${x+w}" stroke="${IR}" stroke-width="2" fill="none"/><path d="M${x-5} ${y+h}V${y+w/2}A${w/2+5} ${w/2+5} 0 0 1 ${x+w+5} ${y+w/2}V${y+h}" stroke="${ST_}" stroke-width="3" fill="none"/>`;
+ const rail=(x1,x2,y,h)=>{let o=`<path d="M${x1} ${y}H${x2}M${x1} ${y+h}H${x2}" stroke="${IR}" stroke-width="2.5"/>`;for(let x=x1;x<=x2;x+=6)o+=`<line x1="${x}" y1="${y}" x2="${x}" y2="${y+h}" stroke="${IR}" stroke-width="1.2"/>`;return o};
+ const balu=(x1,x2,y)=>{let o=`<rect x="${x1}" y="${y}" width="${x2-x1}" height="4" fill="${ST_}"/><rect x="${x1}" y="${y+16}" width="${x2-x1}" height="4" fill="${ST_}"/>`;for(let x=x1+4;x<x2-4;x+=8)o+=`<rect x="${x}" y="${y+4}" width="4" height="12" rx="2" fill="${ST_}"/>`;return o};
+ const lamp=(x,y)=>`<circle cx="${x}" cy="${y+7}" r="9" fill="${GL}" opacity=".35"/><rect x="${x-4}" y="${y}" width="8" height="14" rx="1" fill="${IR}"/><rect x="${x-2}" y="${y+3}" width="4" height="8" fill="${GL}"/>`;
+ const AREAS=[[66,215,200,288],[400,215,534,288],[66,125,200,205],[400,125,534,205],[200,125,400,205],[232,215,368,288]];
+ const clips=AREAS.map((r,i)=>`<clipPath id="a${i}"><rect x="${r[0]}" y="${r[1]}" width="${r[2]-r[0]}" height="${r[3]-r[1]}"/></clipPath>`).join('');
+ const box=(r,f,c='fx')=>`<rect class="${c}" x="${r[0]}" y="${r[1]}" width="${r[2]-r[0]}" height="${r[3]-r[1]}" fill="${f}"/>`;
+ let courses='';for(const r of AREAS.slice(0,2))for(let y=r[1]+9;y<r[3];y+=9)courses+=`<line class="fx" x1="${r[0]}" y1="${y}" x2="${r[2]}" y2="${y}" stroke="#d6c7ae" stroke-width="1"/>`;
+ let glass='';for(let x=232;x<=368;x+=17)glass+=`<line x1="${x}" y1="135" x2="${x}" y2="198" stroke="${IR}" stroke-width="2"/>`;for(let x=246;x<=354;x+=18)glass+=`<line x1="${x}" y1="222" x2="${x}" y2="288" stroke="${IR}" stroke-width="2"/>`;
+ $('house').innerHTML=`<defs>${clips}</defs>
+ <line x1="10" y1="300" x2="590" y2="300" stroke="#d9ccb8" stroke-width="2"/>
+ ${g('Site preparation',`<rect x="10" y="301" width="580" height="59" fill="${GR}" opacity=".45"/><g stroke="#fff" stroke-width="3"><line x1="60" y1="282" x2="60" y2="304"/><line x1="540" y1="282" x2="540" y2="304"/></g><path d="M60 285H540" stroke="#fff" stroke-dasharray="4 6"/>`)}
+ ${g('Foundation',`<g fill="#d8cab2">${[70,186,292,398,514].map(x=>`<rect x="${x}" y="304" width="16" height="34"/><rect x="${x-10}" y="334" width="36" height="9"/>`).join('')}</g>`)}
+ ${g('Plinth & columns',`<rect x="58" y="288" width="484" height="12" fill="${ST_}"/><g fill="${ST_}"><rect x="170" y="292" width="260" height="8" opacity=".8"/><rect x="66" y="118" width="9" height="170"/><rect x="191" y="118" width="9" height="170"/><rect x="400" y="118" width="9" height="170"/><rect x="525" y="118" width="9" height="170"/><rect x="218" y="217" width="14" height="71"/><rect x="368" y="217" width="14" height="71"/><rect x="213" y="212" width="24" height="6" rx="3"/><rect x="363" y="212" width="24" height="6" rx="3"/></g>`)}
+ ${g('Walls',`${AREAS.map(r=>box(r,'none','ol')).join('')}${AREAS.map((r,i)=>`<g class="fx" fill="${BK}" clip-path="url(#a${i})">${br(r[0],r[1],r[2],r[3])}</g>`).join('')}`)}
+ ${g('Roof slab',`<g fill="${ST_}"><rect x="56" y="205" width="488" height="10"/><rect x="56" y="114" width="488" height="11"/><rect x="62" y="110" width="476" height="4" opacity=".7"/></g>${balu(70,196,92)}${balu(404,530,92)}<path d="M186 114L300 56L414 114Z" fill="${TP}" stroke="${ST_}" stroke-width="5" stroke-linejoin="round"/><g fill="${ST_}"><rect x="196" y="86" width="16" height="28"/><rect x="388" y="86" width="16" height="28"/><circle cx="204" cy="80" r="7"/><circle cx="396" cy="80" r="7"/><circle cx="300" cy="48" r="7"/><rect x="296" y="52" width="8" height="6"/></g>`)}
+ ${g('Plumbing & electrical',`${[[88,148],[178,148],[422,148],[512,148],[88,236],[178,236],[422,236],[512,236]].map(([x,y])=>lamp(x,y)).join('')}<g stroke="${GL}" stroke-width="1.5" fill="none" stroke-dasharray="5 4"><path d="M75 130H525"/><path d="M75 222H525"/></g><circle cx="300" cy="150" r="10" fill="${GL}" opacity=".7"/><circle cx="300" cy="234" r="9" fill="${GL}" opacity=".7"/>`)}
+ ${g('Plaster & flooring',`${AREAS.map(r=>box(r,'#e3ddd2')).join('')}<rect class="fx" x="200" y="282" width="200" height="6" fill="#bfb3a1"/>`)}
+ ${g('Paint & finishing',`${box(AREAS[0],ST_)}${box(AREAS[1],ST_)}${box(AREAS[2],TP)}${box(AREAS[3],TP)}${box(AREAS[4],TP)}${box(AREAS[5],'#3b3028')}${courses}
+  ${win(114,140,42,58)}${win(444,140,42,58)}${win(114,226,42,58)}${win(444,226,42,58)}
+  <rect x="215" y="135" width="170" height="63" fill="${GL}" opacity=".92"/><rect x="241" y="222" width="118" height="66" fill="${GL}" opacity=".92"/>${glass}<rect x="215" y="135" width="170" height="63" fill="none" stroke="${IR}" stroke-width="3"/><rect x="241" y="222" width="118" height="66" fill="none" stroke="${IR}" stroke-width="3"/>
+  ${rail(205,395,181,22)}${rail(106,164,184,19)}${rail(436,494,184,19)}
+  <path d="M276 100q12 -16 24 -4q12 -12 24 4q-12 6 -24 -2q-12 8 -24 2z" fill="${ST_}"/>
+  <g fill="${GR}"><circle cx="203" cy="270" r="10"/><circle cx="397" cy="270" r="10"/>${[30,48,100,150,450,500,552,570].map((x,i)=>`<circle cx="${x}" cy="${292-(i%2)*3}" r="${10+(i%3)*2}"/>`).join('')}</g><g fill="#6e655c"><rect x="197" y="278" width="12" height="10"/><rect x="391" y="278" width="12" height="10"/></g>`)}`;
+ const col={done:'#fff',active:'#e6b85c',planned:'transparent'};
  $('steps').innerHTML=sortPh().map(p=>`<li><span><i class="dot" style="background:${col[p.status]||'transparent'};border:1px ${p.status==='planned'?'dashed':'solid'} #fff"></i>${esc(p.name)}</span><span class="when">${fd(p.end_date)}</span></li>`).join('');
  const cur=D.phases.find(p=>p.status==='active');
  $('nowphase').textContent=cur?`Now: ${cur.name}, until ${fd(cur.end_date)}`:'No phase in progress';
