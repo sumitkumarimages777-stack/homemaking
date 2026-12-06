@@ -1,4 +1,4 @@
-# Home building planner (prototype 1)
+# Home building planner
 
 A single-page planner for building our house. Open `index.html` in any browser, no install needed.
 
@@ -9,4 +9,11 @@ A single-page planner for building our house. Open `index.html` in any browser, 
 - **Rooms & materials**: room sizes in sq.ft, flooring and paint, plus a materials list with costs
 - **Project**: house name, budget, plot size, and backup/restore
 
-Data is saved in the browser (localStorage). The app opens with sample data; edit or delete it to make it yours.
+## Database
+
+Data lives in the Supabase project **homemaking** (Mumbai region). Each family member signs in with their own email and password.
+The first person creates the house; others are invited by email from **Family & project** and join automatically when they sign up.
+Row-level security means only members of a house can read or change its data. Changes show up live on everyone's screen.
+
+The Supabase URL and publishable key in `index.html` are meant to be public; security comes from the database rules in `supabase/schema.sql`.
+

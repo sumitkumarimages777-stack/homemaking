@@ -129,20 +129,61 @@ dialog .btns{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
  .cat{grid-template-columns:minmax(0,1fr) auto}.cat .meter{grid-column:1/-1;grid-row:2}
  .row{grid-template-columns:minmax(0,1fr)}.months{margin-left:0}
 }
+#auth,#setup{max-width:440px;margin:24px auto}
+#auth h2,#setup h2{margin-bottom:6px}
+.msg{min-height:1.5em;font-size:15px;color:var(--brick)}
+.msg.ok{color:var(--blue)}
+.who{color:#c9d8ee;font-size:14px;text-align:right}
+.who button{margin-left:8px;background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
+.sync{display:inline-block;width:8px;height:8px;border-radius:50%;background:#7fd18a;margin-right:6px;vertical-align:middle}
+.sync.off{background:#ef7f62}
+.fam{list-style:none;margin:0 0 14px;padding:0;max-width:560px}
+.fam li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.fam small{color:var(--mute)}
+.inline{display:flex;gap:8px;flex-wrap:wrap;max-width:560px}.inline input{flex:1 1 220px}
+body.out nav,body.out #app,body.setup nav,body.setup #app{display:none}
+body:not(.out) #auth{display:none}body:not(.setup) #setup{display:none}
 </style>
+
 </head>
-<body>
+
+<body class="out">
 <header>
  <div class="wrap">
   <div class="top">
-   <div><h1 id="pname">Our House</h1><p class="sub" id="psub"></p></div>
+   <div><h1 id="pname">House Planner</h1><p class="sub" id="psub">Plan, track and share the building of your home</p></div>
+   <div class="who" id="who"></div>
   </div>
   <nav id="nav">
-   <a href="#overview">Overview</a><a href="#budget">Budget</a><a href="#timeline">Timeline</a><a href="#tasks">Tasks</a><a href="#rooms">Rooms &amp; materials</a><a href="#project">Project</a>
+   <a href="#overview">Overview</a><a href="#budget">Budget</a><a href="#timeline">Timeline</a><a href="#tasks">Tasks</a><a href="#rooms">Rooms &amp; materials</a><a href="#project">Family &amp; project</a>
   </nav>
  </div>
 </header>
 <main class="wrap">
+ <section id="auth">
+  <h2 id="atitle">Sign in</h2>
+  <p class="note" style="margin-bottom:16px">Everyone in your family signs in with their own email. Your house data is private to your family.</p>
+  <form class="form" id="aform">
+   <label>Email<input id="a-email" type="email" autocomplete="email" required></label>
+   <label>Password<input id="a-pass" type="password" autocomplete="current-password" minlength="6" required></label>
+   <button class="btn pri" id="abtn">Sign in</button>
+   <p class="msg" id="amsg" role="status"></p>
+   <p class="note"><span id="aq">New here?</span> <button type="button" class="btn sm" id="aswap">Create an account</button></p>
+  </form>
+ </section>
+ <section id="setup">
+  <h2>Start your house</h2>
+  <p class="note" style="margin-bottom:16px">We'll set up 8 standard construction phases and budget categories, which you can change later. If a family member already started one, ask them to invite your email, then reload this page.</p>
+  <form class="form" id="sform">
+   <label>House name<input id="s-name" value="Our House" required></label>
+   <label>Total budget (₹)<input id="s-budget" type="number" min="0" step="1000" placeholder="3500000"></label>
+   <label>Plot area (sq.ft)<input id="s-plot" type="number" min="0" placeholder="1200"></label>
+   <label>Location<input id="s-loc" placeholder="City, State"></label>
+   <button class="btn pri">Create house</button>
+   <p class="msg" id="smsg" role="status"></p>
+  </form>
+ </section>
+ <div id="app">
  <section data-v="overview">
   <div class="ov">
    <div class="sheet">
@@ -179,12 +220,16 @@ dialog .btns{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
    <div>
     <div class="head"><h2 id="mtitle">Materials</h2><button class="btn pri" data-add="materials">Add material</button></div>
     <div class="scroll"><table class="stack" id="mtab"></table></div>
-    <p class="note">Rates are typical 2026 Indian market figures, about; replace them with your supplier's quotes.</p>
    </div>
   </div>
  </section>
  <section data-v="project">
-  <div class="head"><h2>Project details</h2></div>
+  <div class="head"><h2>Family</h2></div>
+  <p class="note" style="margin-bottom:10px">Invite family members by email. They create an account with that email and see this house straight away.</p>
+  <ul class="fam" id="fam"></ul>
+  <form class="inline" id="iform"><input id="i-email" type="email" placeholder="family@example.com" aria-label="Email to invite" required><button class="btn pri">Invite</button></form>
+  <p class="msg" id="imsg" role="status"></p>
+  <h2 style="margin:36px 0 18px">Project details</h2>
   <form class="form" id="pform">
    <label>House name<input id="f-name" required></label>
    <label>Total budget (₹)<input id="f-budget" type="number" min="0" step="1000" required></label>
@@ -192,95 +237,102 @@ dialog .btns{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
    <label>Location<input id="f-loc"></label>
    <div><button class="btn pri">Save details</button></div>
   </form>
-  <h3 style="margin:36px 0 6px">Backup and restore</h3>
-  <p class="note" style="margin-bottom:10px">Everything is saved in this browser only. Copy the backup and keep it somewhere safe, or paste one here to restore it.</p>
+  <h3 style="margin:36px 0 6px">Backup and import</h3>
+  <p class="note" style="margin-bottom:10px">Copy a backup to keep offline. To bring in data from the first prototype, paste its backup and press Import: it adds expenses, tasks, rooms, materials and missing categories, and replaces the phases.</p>
   <div class="form">
    <textarea id="bk" aria-label="Backup data"></textarea>
-   <div class="seg"><button class="btn" id="copy">Copy backup</button><button class="btn" id="restore">Restore from pasted text</button><button class="btn del" id="reset">Reset to sample data</button></div>
-   <p class="note" id="bkmsg"></p>
+   <div class="seg"><button class="btn" id="copy">Copy backup</button><button class="btn" id="import">Import pasted backup</button></div>
+   <p class="msg ok" id="bkmsg" role="status"></p>
   </div>
  </section>
- <p class="note" id="samplenote">Showing sample data for a 2-storey, 1,200 sq.ft home. Edit or delete anything to make it yours.</p>
+ </div>
 </main>
 <dialog id="dlg"><form id="dform" class="form" method="dialog"><h3 id="dtitle"></h3><div id="dfields" class="form"></div><div class="btns"><button type="button" class="btn" id="dcancel">Cancel</button><button class="btn pri" id="dsave">Save</button></div></form></dialog>
 <div id="toast" role="status"><span id="tmsg"></span><button class="btn sm" id="undo">Undo</button></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 {
-const KEY='homemaking-v1';
+// Publishable key: safe to ship in the page. Row-level security in the database keeps each family's data private.
+const SB_URL='https://feoxzdhgpprdlygkvfzo.supabase.co',SB_KEY='sb_publishable_641h47gfBT7uMFbOtMebvQ_Ptt8eND1';
+const $=id=>document.getElementById(id);
+if(!window.supabase){$('amsg').textContent='Could not load the sign-in library. Check your internet connection and reload.';}
+const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
 const PARTS=['Site preparation','Foundation','Plinth & columns','Walls','Roof slab','Plumbing & electrical','Plaster & flooring','Paint & finishing'];
-const SEED={
- settings:{name:'Our House',budget:3500000,plot:1200,loc:'Jaipur, Rajasthan',sample:true},
- cats:[{id:'c1',name:'Structure (cement, steel, bricks)',plan:1300000},{id:'c2',name:'Labour',plan:700000},{id:'c3',name:'Plumbing & sanitary',plan:250000},{id:'c4',name:'Electrical',plan:220000},{id:'c5',name:'Flooring & tiles',plan:330000},{id:'c6',name:'Doors & windows',plan:300000},{id:'c7',name:'Paint & finishing',plan:250000},{id:'c8',name:'Permits & fees',plan:150000}],
- expenses:[
-  {id:'e1',date:'2026-09-18',item:'Building plan approval',cat:'Permits & fees',amount:62000,to:'Municipal corporation'},
-  {id:'e2',date:'2026-09-25',item:'Architect fee (first part)',cat:'Permits & fees',amount:45000,to:'Architect'},
-  {id:'e3',date:'2026-10-05',item:'Site clearing and soil test',cat:'Labour',amount:28000,to:'Contractor'},
-  {id:'e4',date:'2026-10-22',item:'Cement, 320 bags',cat:'Structure (cement, steel, bricks)',amount:134400,to:'Shree Traders'},
-  {id:'e5',date:'2026-10-24',item:'TMT steel, 3.2 tonnes',cat:'Structure (cement, steel, bricks)',amount:208000,to:'Shree Traders'},
-  {id:'e6',date:'2026-11-02',item:'Sand and aggregate',cat:'Structure (cement, steel, bricks)',amount:96000,to:'Local supplier'},
-  {id:'e7',date:'2026-11-15',item:'Foundation labour',cat:'Labour',amount:165000,to:'Contractor'},
-  {id:'e8',date:'2026-11-28',item:'Plinth beam concrete',cat:'Structure (cement, steel, bricks)',amount:88000,to:'RMC plant'},
-  {id:'e9',date:'2026-12-03',item:'Column labour, week 1',cat:'Labour',amount:42000,to:'Contractor'}],
- phases:[
-  {id:'p1',name:'Site preparation & permits',part:'Site preparation',start:'2026-09-15',end:'2026-10-20',status:'done'},
-  {id:'p2',name:'Foundation',part:'Foundation',start:'2026-10-21',end:'2026-11-25',status:'done'},
-  {id:'p3',name:'Plinth & columns',part:'Plinth & columns',start:'2026-11-26',end:'2026-12-22',status:'active'},
-  {id:'p4',name:'Brickwork walls',part:'Walls',start:'2026-12-23',end:'2027-02-10',status:'planned'},
-  {id:'p5',name:'Roof slab',part:'Roof slab',start:'2027-02-11',end:'2027-03-10',status:'planned'},
-  {id:'p6',name:'Plumbing & electrical',part:'Plumbing & electrical',start:'2027-03-11',end:'2027-04-10',status:'planned'},
-  {id:'p7',name:'Plaster & flooring',part:'Plaster & flooring',start:'2027-04-11',end:'2027-05-20',status:'planned'},
-  {id:'p8',name:'Paint & finishing',part:'Paint & finishing',start:'2027-05-21',end:'2027-06-30',status:'planned'}],
- tasks:[
-  {id:'t1',title:'Check column alignment with architect',due:'2026-12-08',pri:'High',done:false},
-  {id:'t2',title:'Order 12,000 red bricks',due:'2026-12-15',pri:'High',done:false},
-  {id:'t3',title:'Choose window frame material (UPVC or wood)',due:'2026-12-31',pri:'Normal',done:false},
-  {id:'t4',title:'Get 3 quotes for electrician',due:'2027-02-20',pri:'Normal',done:false},
-  {id:'t5',title:'Pick floor tiles for living room',due:'2027-03-15',pri:'Low',done:false},
-  {id:'t6',title:'Pay soil test lab',due:'2026-10-10',pri:'Normal',done:true},
-  {id:'t7',title:'Bhoomi pujan',due:'2026-10-02',pri:'High',done:true}],
- rooms:[
-  {id:'r1',name:'Living room',floor:'Ground',len:16,wid:14,flooring:'Vitrified tiles',paint:'Warm white'},
-  {id:'r2',name:'Kitchen',floor:'Ground',len:10,wid:9,flooring:'Anti-skid tiles',paint:'Light yellow'},
-  {id:'r3',name:'Bedroom 1',floor:'Ground',len:13,wid:12,flooring:'Vitrified tiles',paint:'Sky blue'},
-  {id:'r4',name:'Bathroom 1',floor:'Ground',len:8,wid:5,flooring:'Anti-skid tiles',paint:'White'},
-  {id:'r5',name:'Master bedroom',floor:'First',len:14,wid:13,flooring:'Wooden laminate',paint:'Light grey'},
-  {id:'r6',name:'Bedroom 2',floor:'First',len:12,wid:11,flooring:'Vitrified tiles',paint:'Mint'},
-  {id:'r7',name:'Bathroom 2',floor:'First',len:8,wid:5,flooring:'Anti-skid tiles',paint:'White'},
-  {id:'r8',name:'Pooja room',floor:'First',len:6,wid:5,flooring:'Marble',paint:'Cream'}],
- materials:[
-  {id:'m1',name:'Cement (OPC 53)',qty:900,unit:'bags',rate:420,status:'ordered'},
-  {id:'m2',name:'TMT steel bars',qty:6.5,unit:'tonnes',rate:65000,status:'ordered'},
-  {id:'m3',name:'Red bricks',qty:48000,unit:'pieces',rate:9,status:'needed'},
-  {id:'m4',name:'River sand',qty:2800,unit:'cu.ft',rate:60,status:'delivered'},
-  {id:'m5',name:'Aggregate 20mm',qty:1900,unit:'cu.ft',rate:50,status:'delivered'},
-  {id:'m6',name:'Vitrified tiles 2x2 ft',qty:1400,unit:'sq.ft',rate:65,status:'needed'},
-  {id:'m7',name:'CPVC pipes and fittings',qty:1,unit:'lot',rate:55000,status:'needed'}]
-};
+const TBL={cats:'budget_categories',expenses:'expenses',phases:'phases',tasks:'tasks',rooms:'rooms',materials:'materials'};
 const SCHEMA={
  cats:{t:'budget category',f:[['name','Category','text'],['plan','Planned budget (₹)','number']]},
- expenses:{t:'expense',f:[['date','Date','date'],['item','What was bought or paid','text'],['cat','Category','select',()=>D.cats.map(c=>c.name)],['amount','Amount (₹)','number'],['to','Paid to','text']]},
- phases:{t:'phase',f:[['name','Phase name','text'],['part','Part of house it builds','select',()=>PARTS],['start','Start date','date'],['end','End date','date'],['status','Status','select',()=>['planned','active','done']]]},
+ expenses:{t:'expense',f:[['date','Date','date'],['item','What was bought or paid','text'],['cat','Category','select',()=>D.cats.map(c=>c.name)],['amount','Amount (₹)','number'],['paid_to','Paid to','text']]},
+ phases:{t:'phase',f:[['name','Phase name','text'],['part','Part of house it builds','select',()=>PARTS],['start_date','Start date','date'],['end_date','End date','date'],['status','Status','select',()=>['planned','active','done']]]},
  tasks:{t:'task',f:[['title','Task','text'],['due','Due date','date'],['pri','Priority','select',()=>['High','Normal','Low']]]},
  rooms:{t:'room',f:[['name','Room','text'],['floor','Floor','select',()=>['Ground','First','Second','Terrace']],['len','Length (ft)','number'],['wid','Width (ft)','number'],['flooring','Flooring','text'],['paint','Paint colour','text']]},
  materials:{t:'material',f:[['name','Material','text'],['qty','Quantity','number'],['unit','Unit','text'],['rate','Rate per unit (₹)','number'],['status','Status','select',()=>['needed','ordered','delivered']]]}
 };
-let D;
-const clone=o=>JSON.parse(JSON.stringify(o));
-try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){D=null}
-if(!D||!D.settings)D=clone(SEED);
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
-const $=id=>document.getElementById(id);
+let D={settings:{},cats:[],expenses:[],phases:[],tasks:[],rooms:[],materials:[],members:[],invites:[]},HOME=null,USER=null,chan=null;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const inr=n=>'₹'+Math.round(n||0).toLocaleString('en-IN');
-const lakh=n=>n>=1e7?'₹'+(n/1e7).toFixed(2)+' Cr':n>=1e5?'₹'+(n/1e5).toFixed(1)+' L':inr(n);
+const inr=n=>'₹'+Math.round(+n||0).toLocaleString('en-IN');
+const lakh=n=>(n=+n||0)>=1e7?'₹'+(n/1e7).toFixed(2)+' Cr':n>=1e5?'₹'+(n/1e5).toFixed(1)+' L':inr(n);
 const pd=s=>{if(!s)return null;const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const now=new Date();const TODAY=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const fd=s=>{const d=pd(s);return d?d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:d.getFullYear()===TODAY.getFullYear()?undefined:'numeric'}):'No date'};
-const uid=()=>Math.random().toString(36).slice(2,9);
+const uid=()=>crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
 const ST={planned:'Planned',active:'In progress',done:'Done'};
 const spent=()=>D.expenses.reduce((a,e)=>a+(+e.amount||0),0);
 const act=(c,id)=>`<td class="act"><button class="btn sm" data-edit="${c}" data-id="${esc(id)}">Edit</button> <button class="btn sm del" data-del="${c}" data-id="${esc(id)}">Delete</button></td>`;
 
+let tt;
+function toast(m,undo){$('tmsg').textContent=m;$('undo').style.display=undo?'':'none';$('toast').classList.add('show');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('show'),6000)}
+async function db(p,ok){const{error}=await p;if(error){toast('Not saved: '+error.message);await load();return false}if(ok)toast(ok);return true}
+
+/* ---------- loading and live sync ---------- */
+async function load(){
+ if(!HOME)return;
+ const q=t=>sb.from(t).select('*').eq('home_id',HOME).order('created_at');
+ const r=await Promise.all([sb.from('homes').select('*').eq('id',HOME).single(),q('budget_categories'),q('expenses'),q('phases'),q('tasks'),q('rooms'),q('materials'),q('home_members'),q('home_invites')]);
+ const bad=r.find(x=>x.error);if(bad){toast('Could not load: '+bad.error.message);return}
+ [D.settings,D.cats,D.expenses,D.phases,D.tasks,D.rooms,D.materials,D.members,D.invites]=r.map(x=>x.data);
+ render();
+}
+let lt;const reload=()=>{clearTimeout(lt);lt=setTimeout(load,350)};
+function live(){
+ if(chan)sb.removeChannel(chan);
+ chan=sb.channel('home-'+HOME);
+ for(const t of [...Object.values(TBL),'home_members','home_invites'])chan.on('postgres_changes',{event:'*',schema:'public',table:t,filter:'home_id=eq.'+HOME},reload);
+ chan.on('postgres_changes',{event:'*',schema:'public',table:'homes',filter:'id=eq.'+HOME},reload);
+ chan.subscribe(s=>{const el=document.querySelector('.sync');if(el)el.classList.toggle('off',s!=='SUBSCRIBED')});
+}
+
+/* ---------- auth ---------- */
+let signup=false;
+function authMode(up){signup=up;$('atitle').textContent=up?'Create your account':'Sign in';$('abtn').textContent=up?'Create account':'Sign in';$('aq').textContent=up?'Already have an account?':'New here?';$('aswap').textContent=up?'Sign in instead':'Create an account';$('a-pass').autocomplete=up?'new-password':'current-password';$('amsg').textContent=''}
+$('aswap').onclick=()=>authMode(!signup);
+$('aform').addEventListener('submit',async e=>{
+ e.preventDefault();if(!sb)return;const email=$('a-email').value.trim(),password=$('a-pass').value;const m=$('amsg');m.className='msg';m.textContent='Please wait…';
+ if(signup){const redirect=/^https?:/.test(location.protocol)?location.href.split('#')[0]:undefined;
+  const{data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:redirect}});
+  if(error){m.textContent=error.message;return}
+  if(!data.session){m.className='msg ok';m.textContent='Account created. Open the confirmation email we sent you, then sign in here.';authMode(false);$('amsg').className='msg ok';$('amsg').textContent='Account created. Open the confirmation email we sent you, then sign in here.'}
+ }else{const{error}=await sb.auth.signInWithPassword({email,password});if(error){m.textContent=error.message==='Email not confirmed'?'Please confirm your email first: open the link we sent you.':error.message}}
+});
+async function start(session){
+ USER=session?.user||null;HOME=null;
+ if(!USER){document.body.className='out';$('who').innerHTML='';$('pname').textContent='House Planner';$('psub').textContent='Plan, track and share the building of your home';return}
+ $('who').innerHTML=`<span class="sync off"></span>${esc(USER.email)}<button class="btn sm" id="out">Sign out</button>`;
+ await sb.rpc('accept_invites');
+ const{data,error}=await sb.from('home_members').select('home_id,created_at').eq('user_id',USER.id).order('created_at');
+ if(error){toast('Could not load your house: '+error.message);return}
+ if(!data.length){document.body.className='setup';$('pname').textContent='Welcome';$('psub').textContent='';return}
+ HOME=data[0].home_id;document.body.className='';route();await load();live();
+}
+$('sform').addEventListener('submit',async e=>{
+ e.preventDefault();$('smsg').textContent='Creating…';
+ const{error}=await sb.rpc('create_home',{p_name:$('s-name').value,p_budget:+$('s-budget').value||0,p_plot:+$('s-plot').value||0,p_loc:$('s-loc').value.trim()});
+ if(error){$('smsg').textContent=error.message;return}$('smsg').textContent='';start((await sb.auth.getSession()).data.session);
+});
+let lastUser;
+if(sb)sb.auth.onAuthStateChange((ev,session)=>{const id=session?.user?.id||null;if(id===lastUser&&ev!=='SIGNED_OUT')return;lastUser=id;setTimeout(()=>start(session),0)});
+
+/* ---------- drawing and views ---------- */
 function house(){
  const st=p=>{const ph=D.phases.filter(x=>x.part===p);return ph.some(x=>x.status==='active')?'active':ph.length&&ph.every(x=>x.status==='done')?'done':ph.some(x=>x.status==='done')?'active':'planned'};
  const g=(p,inner)=>`<g class="part ${st(p)}">${inner}</g>`;
@@ -295,11 +347,12 @@ function house(){
  ${g('Plumbing & electrical',`<g stroke="#ffd45c" stroke-width="4" fill="none"><path d="M492 40 V296"/><path d="M386 70 H400 V140"/></g><g stroke="#9ff0ff" stroke-width="2" fill="none" stroke-dasharray="6 4"><path d="M130 160 H470"/><path d="M160 58 H380"/></g>`)}
  ${g('Plaster & flooring',`<rect class="fx" x="128" y="146" width="344" height="137" fill="#e9f0fa"/><rect class="fx" x="158" y="42" width="222" height="90" fill="#e9f0fa"/><rect class="fx" x="128" y="276" width="344" height="7" fill="#9fb6d6"/>`)}
  ${g('Paint & finishing',`<rect class="fx" x="128" y="146" width="344" height="137" fill="#f4d9a8"/><rect class="fx" x="158" y="42" width="222" height="90" fill="#cfe3d2"/><rect x="270" y="200" width="60" height="83" rx="3" fill="#7a4a2c"/><circle cx="320" cy="244" r="3" fill="#ffd45c"/><g fill="#9fd0f2" stroke="#fff" stroke-width="3"><rect x="160" y="185" width="70" height="56"/><rect x="370" y="185" width="70" height="56"/><rect x="190" y="62" width="64" height="48"/><rect x="290" y="62" width="64" height="48"/></g><g stroke="#fff" stroke-width="2"><line x1="195" y1="185" x2="195" y2="241"/><line x1="405" y1="185" x2="405" y2="241"/><line x1="222" y1="62" x2="222" y2="110"/><line x1="322" y1="62" x2="322" y2="110"/></g><path d="M40 300 q10 -30 20 0 q10 -36 22 0z" fill="#7fc98a"/><path d="M520 300 q12 -34 24 0 q8 -24 18 0z" fill="#7fc98a"/>`)}`;
- const cur=D.phases.find(p=>p.status==='active');
  const col={done:'#fff',active:'#ef7f62',planned:'transparent'};
- $('steps').innerHTML=[...D.phases].sort((a,b)=>(a.start||'').localeCompare(b.start||'')).map(p=>`<li><span><i class="dot" style="background:${col[p.status]||'transparent'};border:1px ${p.status==='planned'?'dashed':'solid'} #fff"></i>${esc(p.name)}</span><span class="when">${fd(p.end)}</span></li>`).join('');
- $('nowphase').textContent=cur?`Now: ${cur.name}, until ${fd(cur.end)}`:'No phase in progress';
+ $('steps').innerHTML=sortPh().map(p=>`<li><span><i class="dot" style="background:${col[p.status]||'transparent'};border:1px ${p.status==='planned'?'dashed':'solid'} #fff"></i>${esc(p.name)}</span><span class="when">${fd(p.end_date)}</span></li>`).join('');
+ const cur=D.phases.find(p=>p.status==='active');
+ $('nowphase').textContent=cur?`Now: ${cur.name}, until ${fd(cur.end_date)}`:'No phase in progress';
 }
+const sortPh=()=>[...D.phases].sort((a,b)=>(a.start_date||'').localeCompare(b.start_date||''));
 
 function overview(){
  const b=+D.settings.budget||0,s=spent(),pct=b?s/b*100:0;
@@ -307,41 +360,39 @@ function overview(){
  const open=D.tasks.filter(t=>!t.done).sort((a,b)=>(a.due||'9').localeCompare(b.due||'9'));
  const late=open.filter(t=>t.due&&pd(t.due)<TODAY).length;
  const area=D.rooms.reduce((a,r)=>a+(+r.len||0)*(+r.wid||0),0);
- const end=D.phases.map(p=>p.end).filter(Boolean).sort().pop();
+ const end=D.phases.map(p=>p.end_date).filter(Boolean).sort().pop();
  const mat=D.materials.filter(m=>m.status==='needed');
  $('figs').innerHTML=`
  <div class="fig2"><span>Spent of ${lakh(b)}</span><b>${lakh(s)}</b><div class="meter"><i class="${pct>100?'over':''}" style="width:${Math.min(pct,100)}%"></i></div><span>${pct.toFixed(0)}% used, ${lakh(Math.max(b-s,0))} left</span></div>
  <div class="fig2"><span>Phases finished</span><b>${done} of ${D.phases.length}</b><div class="meter"><i style="width:${D.phases.length?done/D.phases.length*100:0}%"></i></div><span>Move-in target ${end?fd(end):'not set'}</span></div>
  <div class="fig2"><span>Open tasks</span><b>${open.length}</b><span class="${late?'late':''}">${late?late+' overdue':'Nothing overdue'}</span></div>
  <div class="fig2"><span>Rooms planned</span><b>${D.rooms.length}</b><span>${area.toLocaleString('en-IN')} sq.ft carpet area</span></div>
- <div class="panel"><h3>Next up</h3><ul class="list">${open.slice(0,5).map(t=>`<li><span>${esc(t.title)}</span><span class="when ${t.due&&pd(t.due)<TODAY?'late':''}">${fd(t.due)}</span></li>`).join('')||'<li class="empty">No open tasks.</li>'}</ul></div>
- <div class="panel"><h3>Materials still to order</h3><ul class="list">${mat.slice(0,4).map(m=>`<li><span>${esc(m.name)}</span><span class="when">${(+m.qty).toLocaleString('en-IN')} ${esc(m.unit)}</span></li>`).join('')||'<li class="empty">Everything is ordered.</li>'}</ul></div>`;
+ <div class="panel"><h3>Next up</h3><ul class="list">${open.slice(0,5).map(t=>`<li><span>${esc(t.title)}</span><span class="when ${t.due&&pd(t.due)<TODAY?'late':''}">${fd(t.due)}</span></li>`).join('')||'<li class="empty">No open tasks. Add one in Tasks.</li>'}</ul></div>
+ <div class="panel"><h3>Materials still to order</h3><ul class="list">${mat.slice(0,4).map(m=>`<li><span>${esc(m.name)}</span><span class="when">${(+m.qty).toLocaleString('en-IN')} ${esc(m.unit)}</span></li>`).join('')||'<li class="empty">Nothing waiting to be ordered.</li>'}</ul></div>`;
 }
 
 function budget(){
  const b=+D.settings.budget||0,s=spent(),plan=D.cats.reduce((a,c)=>a+(+c.plan||0),0);
  $('btitle').textContent=`${lakh(s)} spent of ${lakh(b)}`;
  $('cats').innerHTML=D.cats.map(c=>{const sp=D.expenses.filter(e=>e.cat===c.name).reduce((a,e)=>a+(+e.amount||0),0),p=c.plan?sp/c.plan*100:0;
-  return `<div class="cat"><button data-edit="cats" data-id="${esc(c.id)}">${esc(c.name)}</button><div class="meter"><i class="${p>100?'over':''}" style="width:${Math.min(p,100)}%"></i></div><span class="v">${lakh(sp)} of ${lakh(+c.plan||0)}</span></div>`}).join('')+
-  (plan!==b?`<p class="note">Category plans add up to ${lakh(plan)}, ${plan>b?'more':'less'} than the total budget of ${lakh(b)}.</p>`:'');
+  return `<div class="cat"><button data-edit="cats" data-id="${esc(c.id)}">${esc(c.name)}</button><div class="meter"><i class="${p>100?'over':''}" style="width:${Math.min(p,100)}%"></i></div><span class="v">${lakh(sp)} of ${lakh(c.plan)}</span></div>`}).join('')+
+  (b&&plan!==b?`<p class="note">Category plans add up to ${lakh(plan)}, ${plan>b?'more':'less'} than the total budget of ${lakh(b)}.</p>`:'');
  const ex=[...D.expenses].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
- $('exp').innerHTML=`<thead><tr><th>Date</th><th>Item</th><th>Category</th><th>Paid to</th><th class="num">Amount</th><th></th></tr></thead><tbody>${ex.map(e=>`<tr><td data-l="Date" class="when">${fd(e.date)}</td><td data-l="Item">${esc(e.item)}</td><td data-l="Category">${esc(e.cat)}</td><td data-l="Paid to">${esc(e.to)}</td><td data-l="Amount" class="num">${inr(e.amount)}</td>${act('expenses',e.id)}</tr>`).join('')||'<tr><td colspan="6" class="empty">No expenses yet.</td></tr>'}</tbody><tfoot><tr><td data-l="Total" colspan="4">Total</td><td class="num">${inr(s)}</td><td></td></tr></tfoot>`;
+ $('exp').innerHTML=`<thead><tr><th>Date</th><th>Item</th><th>Category</th><th>Paid to</th><th class="num">Amount</th><th></th></tr></thead><tbody>${ex.map(e=>`<tr><td data-l="Date" class="when">${fd(e.date)}</td><td data-l="Item">${esc(e.item)}</td><td data-l="Category">${esc(e.cat)}</td><td data-l="Paid to">${esc(e.paid_to)}</td><td data-l="Amount" class="num">${inr(e.amount)}</td>${act('expenses',e.id)}</tr>`).join('')||'<tr><td colspan="6" class="empty">No expenses yet. Add the first one above.</td></tr>'}</tbody><tfoot><tr><td data-l="Total" colspan="4">Total</td><td class="num">${inr(s)}</td><td></td></tr></tfoot>`;
 }
 
 function timeline(){
- const ph=[...D.phases].sort((a,b)=>(a.start||'').localeCompare(b.start||''));
- const ds=ph.flatMap(p=>[pd(p.start),pd(p.end)]).filter(Boolean);
- const done=ph.filter(p=>p.status==='done').length;
- $('ttitle').textContent=`${done} of ${ph.length} phases done`;
- if(!ds.length){$('gantt').innerHTML='<p class="empty">No phases yet.</p>';$('months').innerHTML='';$('ptab').innerHTML='';return}
+ const ph=sortPh(),ds=ph.flatMap(p=>[pd(p.start_date),pd(p.end_date)]).filter(Boolean);
+ $('ttitle').textContent=`${ph.filter(p=>p.status==='done').length} of ${ph.length} phases done`;
+ if(!ds.length){$('gantt').innerHTML='<p class="empty">No phases with dates yet.</p>';$('months').innerHTML='';$('ptab').innerHTML='';return}
  const a=new Date(Math.min(...ds)),z=new Date(Math.max(...ds));a.setDate(1);z.setMonth(z.getMonth()+1,1);
  const span=z-a,x=d=>(d-a)/span*100;
  const ms=[];for(let d=new Date(a);d<z;d.setMonth(d.getMonth()+1))ms.push(d.toLocaleDateString('en-IN',{month:'short'}));
  $('months').innerHTML=ms.filter((m,i)=>ms.length<10||i%2===0).map(m=>`<span>${m}</span>`).join('');
  const tx=x(TODAY),tl=tx>=0&&tx<=100?`<i class="today" style="left:${tx}%"></i>`:'';
- $('gantt').innerHTML=ph.map(p=>{const s=pd(p.start)||a,e=pd(p.end)||s,l=x(s),w=Math.max(x(e)-l,1);
-  return `<div class="row"><div class="nm">${esc(p.name)}<small>${fd(p.start)} to ${fd(p.end)}</small></div><div class="track"><button class="bar ${esc(p.status)}" style="left:${l}%;width:${w}%" data-edit="phases" data-id="${esc(p.id)}" aria-label="Edit ${esc(p.name)}"></button>${tl}</div></div>`}).join('');
- $('ptab').innerHTML=`<thead><tr><th>Phase</th><th>Start</th><th>End</th><th class="num">Days</th><th>Status</th><th></th></tr></thead><tbody>${ph.map(p=>`<tr><td data-l="Phase">${esc(p.name)}</td><td data-l="Start" class="when">${fd(p.start)}</td><td data-l="End" class="when">${fd(p.end)}</td><td data-l="Days" class="num">${p.start&&p.end?Math.round((pd(p.end)-pd(p.start))/864e5)+1:''}</td><td data-l="Status"><button class="pill ${esc(p.status)}" data-cycle="${esc(p.id)}">${ST[p.status]||'Planned'}</button></td>${act('phases',p.id)}</tr>`).join('')}</tbody>`;
+ $('gantt').innerHTML=ph.map(p=>{const s=pd(p.start_date)||a,e=pd(p.end_date)||s,l=x(s),w=Math.max(x(e)-l,1);
+  return `<div class="row"><div class="nm">${esc(p.name)}<small>${fd(p.start_date)} to ${fd(p.end_date)}</small></div><div class="track"><button class="bar ${esc(p.status)}" style="left:${l}%;width:${w}%" data-edit="phases" data-id="${esc(p.id)}" aria-label="Edit ${esc(p.name)}"></button>${tl}</div></div>`}).join('');
+ $('ptab').innerHTML=`<thead><tr><th>Phase</th><th>Start</th><th>End</th><th class="num">Days</th><th>Status</th><th></th></tr></thead><tbody>${ph.map(p=>`<tr><td data-l="Phase">${esc(p.name)}</td><td data-l="Start" class="when">${fd(p.start_date)}</td><td data-l="End" class="when">${fd(p.end_date)}</td><td data-l="Days" class="num">${p.start_date&&p.end_date?Math.round((pd(p.end_date)-pd(p.start_date))/864e5)+1:''}</td><td data-l="Status"><button class="pill ${esc(p.status)}" data-cycle="${esc(p.id)}">${ST[p.status]||'Planned'}</button></td>${act('phases',p.id)}</tr>`).join('')}</tbody>`;
 }
 
 let filt='open';
@@ -354,79 +405,109 @@ function tasks(){
 
 function rooms(){
  const area=D.rooms.reduce((a,r)=>a+(+r.len||0)*(+r.wid||0),0);
- $('rtitle').textContent=`${D.rooms.length} rooms, ${area.toLocaleString('en-IN')} sq.ft`;
- $('rtab').innerHTML=`<thead><tr><th>Room</th><th>Floor</th><th class="num">Size (ft)</th><th class="num">Area</th><th>Flooring</th><th>Paint</th><th></th></tr></thead><tbody>${D.rooms.map(r=>`<tr><td data-l="Room"><b>${esc(r.name)}</b></td><td data-l="Floor">${esc(r.floor)}</td><td data-l="Size" class="num">${esc(r.len)} × ${esc(r.wid)}</td><td data-l="Area" class="num">${((+r.len||0)*(+r.wid||0)).toLocaleString('en-IN')} sq.ft</td><td data-l="Flooring">${esc(r.flooring)}</td><td data-l="Paint">${esc(r.paint)}</td>${act('rooms',r.id)}</tr>`).join('')||'<tr><td colspan="7" class="empty">No rooms yet.</td></tr>'}</tbody>`;
+ $('rtitle').textContent=`${D.rooms.length} room${D.rooms.length===1?'':'s'}, ${area.toLocaleString('en-IN')} sq.ft`;
+ $('rtab').innerHTML=`<thead><tr><th>Room</th><th>Floor</th><th class="num">Size (ft)</th><th class="num">Area</th><th>Flooring</th><th>Paint</th><th></th></tr></thead><tbody>${D.rooms.map(r=>`<tr><td data-l="Room"><b>${esc(r.name)}</b></td><td data-l="Floor">${esc(r.floor)}</td><td data-l="Size" class="num">${esc(+r.len)} × ${esc(+r.wid)}</td><td data-l="Area" class="num">${((+r.len||0)*(+r.wid||0)).toLocaleString('en-IN')} sq.ft</td><td data-l="Flooring">${esc(r.flooring)}</td><td data-l="Paint">${esc(r.paint)}</td>${act('rooms',r.id)}</tr>`).join('')||'<tr><td colspan="7" class="empty">No rooms yet.</td></tr>'}</tbody>`;
  const tot=D.materials.reduce((a,m)=>a+(+m.qty||0)*(+m.rate||0),0);
- $('mtitle').textContent=`Materials, about ${lakh(tot)}`;
- const nx={needed:'ordered',ordered:'delivered',delivered:'needed'};
- $('mtab').innerHTML=`<thead><tr><th>Material</th><th class="num">Quantity</th><th class="num">Rate</th><th class="num">Cost</th><th>Status</th><th></th></tr></thead><tbody>${D.materials.map(m=>`<tr><td data-l="Material">${esc(m.name)}</td><td data-l="Quantity" class="num">${(+m.qty||0).toLocaleString('en-IN')} ${esc(m.unit)}</td><td data-l="Rate" class="num">${inr(m.rate)}</td><td data-l="Cost" class="num">${inr((+m.qty||0)*(+m.rate||0))}</td><td data-l="Status"><button class="pill ${esc(m.status)}" data-mstat="${esc(m.id)}" title="Change to ${nx[m.status]||'needed'}">${esc(m.status)}</button></td>${act('materials',m.id)}</tr>`).join('')||'<tr><td colspan="6" class="empty">No materials yet.</td></tr>'}</tbody><tfoot><tr><td data-l="Total" colspan="3">Total</td><td class="num">${inr(tot)}</td><td colspan="2"></td></tr></tfoot>`;
+ $('mtitle').textContent=`Materials, ${lakh(tot)}`;
+ $('mtab').innerHTML=`<thead><tr><th>Material</th><th class="num">Quantity</th><th class="num">Rate</th><th class="num">Cost</th><th>Status</th><th></th></tr></thead><tbody>${D.materials.map(m=>`<tr><td data-l="Material">${esc(m.name)}</td><td data-l="Quantity" class="num">${(+m.qty||0).toLocaleString('en-IN')} ${esc(m.unit)}</td><td data-l="Rate" class="num">${inr(m.rate)}</td><td data-l="Cost" class="num">${inr((+m.qty||0)*(+m.rate||0))}</td><td data-l="Status"><button class="pill ${esc(m.status)}" data-mstat="${esc(m.id)}">${esc(m.status)}</button></td>${act('materials',m.id)}</tr>`).join('')||'<tr><td colspan="6" class="empty">No materials yet.</td></tr>'}</tbody><tfoot><tr><td data-l="Total" colspan="3">Total</td><td class="num">${inr(tot)}</td><td colspan="2"></td></tr></tfoot>`;
 }
 
-function project(){
- const s=D.settings;$('f-name').value=s.name||'';$('f-budget').value=s.budget||'';$('f-plot').value=s.plot||'';$('f-loc').value=s.loc||'';
+function family(){
+ const me=D.members.find(m=>m.user_id===USER?.id),owner=me?.role==='owner';
+ $('fam').innerHTML=D.members.map(m=>`<li><span>${esc(m.email||'Family member')} ${m.user_id===USER?.id?'<small>(you)</small>':''}<br><small>${m.role==='owner'?'Owner':'Member'}</small></span>${owner&&m.user_id!==USER.id?`<button class="btn sm del" data-unmember="${esc(m.user_id)}">Remove</button>`:''}</li>`).join('')+
+  D.invites.map(i=>`<li><span>${esc(i.email)}<br><small>Invited, not joined yet</small></span><button class="btn sm del" data-uninvite="${esc(i.email)}">Cancel invite</button></li>`).join('');
 }
+
+function project(){const s=D.settings;$('f-name').value=s.name||'';$('f-budget').value=s.budget||'';$('f-plot').value=s.plot||'';$('f-loc').value=s.loc||''}
 
 function render(){
  const s=D.settings;$('pname').textContent=s.name||'Our House';
- $('psub').textContent=[s.plot?`${(+s.plot).toLocaleString('en-IN')} sq.ft plot`:'',s.loc,`Budget ${lakh(+s.budget||0)}`].filter(Boolean).join(', ');
- $('samplenote').style.display=s.sample?'':'none';
- house();overview();budget();timeline();tasks();rooms();
+ $('psub').textContent=[s.plot?`${(+s.plot).toLocaleString('en-IN')} sq.ft plot`:'',s.loc,`Budget ${lakh(s.budget)}`].filter(Boolean).join(', ');
+ house();overview();budget();timeline();tasks();rooms();family();
+ if(!$('pform').contains(document.activeElement))project();
 }
-function touch(){D.settings.sample=false;save();render()}
 
 function route(){
  const v=(location.hash||'#overview').slice(1),ok=['overview','budget','timeline','tasks','rooms','project'].includes(v)?v:'overview';
  document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===ok));
  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+ok));
- if(ok==='project')project();
 }
 
+/* ---------- editing ---------- */
 let editing=null;
 function openForm(c,id){
  const sc=SCHEMA[c],it=id?D[c].find(x=>x.id===id):null;
  editing={c,id};
  $('dtitle').textContent=(it?'Edit ':'Add ')+sc.t;
- const today=`${TODAY.getFullYear()}-${String(TODAY.getMonth()+1).padStart(2,'0')}-${String(TODAY.getDate()).padStart(2,'0')}`;
- $('dfields').innerHTML=sc.f.map(([k,l,t,o])=>{const v=it?it[k]:(t==='date'?today:'');const fid='d-'+k;
+ $('dfields').innerHTML=sc.f.map(([k,l,t,o])=>{const v=it?it[k]:(t==='date'?ymd(TODAY):'');const fid='d-'+k;
   return t==='select'?`<label>${l}<select id="${fid}">${o().map(x=>`<option ${x==v?'selected':''}>${esc(x)}</option>`).join('')}</select></label>`
-  :`<label>${l}<input id="${fid}" type="${t}" ${t==='number'?'step="any" min="0"':''} value="${esc(v)}" ${k==='name'||k==='title'||k==='item'?'required':''}></label>`}).join('');
+  :`<label>${l}<input id="${fid}" type="${t}" ${t==='number'?'step="any" min="0"':''} value="${esc(v)}" ${['name','title','item'].includes(k)?'required':''}></label>`}).join('');
  $('dlg').showModal();
 }
-$('dform').addEventListener('submit',e=>{
+$('dform').addEventListener('submit',async e=>{
  e.preventDefault();const{c,id}=editing,sc=SCHEMA[c],o={};
- sc.f.forEach(([k,,t])=>{const v=$('d-'+k).value;o[k]=t==='number'?(v===''?0:+v):v.trim()});
- if(id){const it=D[c].find(x=>x.id===id);if(c==='cats'&&it.name!==o.name)D.expenses.forEach(x=>{if(x.cat===it.name)x.cat=o.name});Object.assign(it,o)}
- else D[c].push(Object.assign({id:uid()},c==='tasks'?{done:false}:{},o));
- $('dlg').close();touch();
+ sc.f.forEach(([k,,t])=>{const v=$('d-'+k).value;o[k]=t==='number'?(v===''?0:+v):t==='date'?(v||null):v.trim()});
+ $('dlg').close();
+ if(id){const it=D[c].find(x=>x.id===id),old=it.name;Object.assign(it,o);render();
+  if(await db(sb.from(TBL[c]).update(o).eq('id',id))&&c==='cats'&&old!==o.name){D.expenses.forEach(x=>{if(x.cat===old)x.cat=o.name});await db(sb.from('expenses').update({cat:o.name}).eq('home_id',HOME).eq('cat',old))}
+ }else{const row=Object.assign({id:uid(),home_id:HOME},o);D[c].push(row);render();await db(sb.from(TBL[c]).insert(row))}
 });
 $('dcancel').onclick=()=>$('dlg').close();
 
-let last=null,tt;
-function toast(m,undo){$('tmsg').textContent=m;$('undo').style.display=undo?'':'none';$('toast').classList.add('show');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('show'),6000)}
-$('undo').onclick=()=>{if(last){D[last.c].splice(last.i,0,last.it);last=null;touch();$('toast').classList.remove('show')}};
+let last=null;
+$('undo').onclick=async()=>{if(!last)return;const l=last;last=null;$('toast').classList.remove('show');D[l.c].push(l.it);render();await db(sb.from(TBL[l.c]).insert(l.it),'Restored')};
 
-document.addEventListener('click',e=>{
- const t=e.target.closest('button,[data-add]');if(!t)return;const d=t.dataset;
+document.addEventListener('click',async e=>{
+ const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+ if(t.id==='out'){if(chan)sb.removeChannel(chan);chan=null;await sb.auth.signOut();return}
+ if(!HOME)return;
  if(d.add)openForm(d.add);
  else if(d.edit)openForm(d.edit,d.id);
  else if(d.del){const i=D[d.del].findIndex(x=>x.id===d.id);if(i<0)return;
   if(d.del==='cats'&&D.expenses.some(x=>x.cat===D.cats[i].name)){toast('Move this category’s expenses first');return}
-  last={c:d.del,i,it:D[d.del][i]};D[d.del].splice(i,1);touch();toast('Deleted '+SCHEMA[d.del].t,true)}
- else if(d.cycle){const p=D.phases.find(x=>x.id===d.cycle);p.status={planned:'active',active:'done',done:'planned'}[p.status]||'planned';touch()}
- else if(d.mstat){const m=D.materials.find(x=>x.id===d.mstat);m.status={needed:'ordered',ordered:'delivered',delivered:'needed'}[m.status]||'needed';touch()}
+  const it=D[d.del][i];D[d.del].splice(i,1);render();if(await db(sb.from(TBL[d.del]).delete().eq('id',it.id))){last={c:d.del,it};toast('Deleted '+SCHEMA[d.del].t,true)}}
+ else if(d.cycle){const p=D.phases.find(x=>x.id===d.cycle);p.status={planned:'active',active:'done',done:'planned'}[p.status]||'planned';render();await db(sb.from('phases').update({status:p.status}).eq('id',p.id))}
+ else if(d.mstat){const m=D.materials.find(x=>x.id===d.mstat);m.status={needed:'ordered',ordered:'delivered',delivered:'needed'}[m.status]||'needed';render();await db(sb.from('materials').update({status:m.status}).eq('id',m.id))}
  else if(d.f){filt=d.f;document.querySelectorAll('#tfilter [data-f]').forEach(b=>b.classList.toggle('on',b===t));tasks()}
+ else if(d.unmember){D.members=D.members.filter(m=>m.user_id!==d.unmember);family();await db(sb.from('home_members').delete().eq('home_id',HOME).eq('user_id',d.unmember),'Removed from the house')}
+ else if(d.uninvite){D.invites=D.invites.filter(i=>i.email!==d.uninvite);family();await db(sb.from('home_invites').delete().eq('home_id',HOME).eq('email',d.uninvite),'Invite cancelled')}
 });
-document.addEventListener('change',e=>{const id=e.target.dataset.tick;if(id){const t=D.tasks.find(x=>x.id===id);t.done=e.target.checked;touch()}});
+document.addEventListener('change',async e=>{const id=e.target.dataset.tick;if(id){const t=D.tasks.find(x=>x.id===id);t.done=e.target.checked;render();await db(sb.from('tasks').update({done:t.done}).eq('id',id))}});
 
-$('pform').addEventListener('submit',e=>{e.preventDefault();Object.assign(D.settings,{name:$('f-name').value.trim()||'Our House',budget:+$('f-budget').value||0,plot:+$('f-plot').value||0,loc:$('f-loc').value.trim()});touch();toast('Details saved')});
-$('copy').onclick=async()=>{const j=JSON.stringify(D);$('bk').value=j;try{await navigator.clipboard.writeText(j);$('bkmsg').textContent='Backup copied. Paste it into a note or email to yourself.'}catch(err){$('bk').select();$('bkmsg').textContent='Backup is in the box above; select it and copy it.'}};
-$('restore').onclick=()=>{try{const o=JSON.parse($('bk').value);if(!o.settings||!Array.isArray(o.phases))throw 0;for(const k of Object.keys(SEED))if(!o[k])o[k]=clone(SEED[k]).constructor===Array?[]:{};D=o;save();render();project();$('bkmsg').textContent='Restored.'}catch(err){$('bkmsg').textContent='That text is not a valid backup.'}};
+$('iform').addEventListener('submit',async e=>{
+ e.preventDefault();const email=$('i-email').value.trim().toLowerCase();
+ if(D.members.some(m=>m.email.toLowerCase()===email)){$('imsg').textContent='That person is already in the family.';return}
+ const{error}=await sb.from('home_invites').insert({home_id:HOME,email});
+ if(error){$('imsg').className='msg';$('imsg').textContent=error.code==='23505'?'Already invited.':error.message;return}
+ $('i-email').value='';$('imsg').className='msg ok';$('imsg').textContent=`Invited ${email}. Ask them to open this website and create an account with that email.`;load();
+});
+$('pform').addEventListener('submit',async e=>{e.preventDefault();const o={name:$('f-name').value.trim()||'Our House',budget:+$('f-budget').value||0,plot:+$('f-plot').value||0,loc:$('f-loc').value.trim()};Object.assign(D.settings,o);render();await db(sb.from('homes').update(o).eq('id',HOME),'Details saved')});
+
+$('copy').onclick=async()=>{const j=JSON.stringify({settings:D.settings,cats:D.cats,expenses:D.expenses,phases:D.phases,tasks:D.tasks,rooms:D.rooms,materials:D.materials});$('bk').value=j;try{await navigator.clipboard.writeText(j);$('bkmsg').textContent='Backup copied. Paste it into a note or email to yourself.'}catch(err){$('bk').select();$('bkmsg').textContent='Backup is in the box above; select it and copy it.'}};
 let armed=false;
-$('reset').onclick=()=>{if(!armed){armed=true;$('reset').textContent='Click again to erase your data';setTimeout(()=>{armed=false;$('reset').textContent='Reset to sample data'},4000);return}
- armed=false;$('reset').textContent='Reset to sample data';D=clone(SEED);save();render();project();$('bkmsg').textContent='Sample data restored.'};
+$('import').onclick=async()=>{
+ const m=$('bkmsg');let o;try{o=JSON.parse($('bk').value);if(!o||typeof o!=='object')throw 0}catch(err){m.textContent='That text is not a valid backup.';return}
+ if(!armed){armed=true;$('import').textContent='Click again to import';setTimeout(()=>{armed=false;$('import').textContent='Import pasted backup'},4000);return}
+ armed=false;$('import').textContent='Import pasted backup';m.textContent='Importing…';
+ const A=k=>Array.isArray(o[k])?o[k]:[],n=v=>+v||0,dt=v=>/^\d{4}-\d{2}-\d{2}/.test(v||'')?String(v).slice(0,10):null,H={home_id:HOME},S=v=>String(v??'');
+ const have=new Set(D.cats.map(c=>c.name));
+ const rows={
+  budget_categories:A('cats').filter(c=>c.name&&!have.has(c.name)).map(c=>({...H,name:S(c.name),plan:n(c.plan)})),
+  expenses:A('expenses').map(e=>({...H,date:dt(e.date),item:S(e.item),cat:S(e.cat),amount:n(e.amount),paid_to:S(e.paid_to??e.to)})),
+  tasks:A('tasks').map(t=>({...H,title:S(t.title),due:dt(t.due),pri:['High','Normal','Low'].includes(t.pri)?t.pri:'Normal',done:!!t.done})),
+  rooms:A('rooms').map(r=>({...H,name:S(r.name),floor:S(r.floor||'Ground'),len:n(r.len),wid:n(r.wid),flooring:S(r.flooring),paint:S(r.paint)})),
+  materials:A('materials').map(x=>({...H,name:S(x.name),qty:n(x.qty),unit:S(x.unit),rate:n(x.rate),status:['needed','ordered','delivered'].includes(x.status)?x.status:'needed'}))};
+ const ph=A('phases').map(p=>({...H,name:S(p.name),part:PARTS.includes(p.part)?p.part:'',start_date:dt(p.start_date??p.start),end_date:dt(p.end_date??p.end),status:['planned','active','done'].includes(p.status)?p.status:'planned'}));
+ try{
+  for(const[t,r]of Object.entries(rows))if(r.length){const{error}=await sb.from(t).insert(r);if(error)throw error}
+  if(ph.length){let r=await sb.from('phases').delete().eq('home_id',HOME);if(r.error)throw r.error;r=await sb.from('phases').insert(ph);if(r.error)throw r.error}
+  const st=o.settings||{};if(st.budget||st.name){const{error}=await sb.from('homes').update({name:S(st.name||D.settings.name),budget:n(st.budget),plot:n(st.plot),loc:S(st.loc)}).eq('id',HOME);if(error)throw error}
+  m.textContent='Imported.';$('bk').value='';await load();
+ }catch(err){m.textContent='Import stopped: '+(err.message||err);await load()}
+};
 
 window.addEventListener('hashchange',route);
-render();route();
+route();
 }
 </script>
 </body>
